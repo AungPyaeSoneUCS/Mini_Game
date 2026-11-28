@@ -14,6 +14,7 @@ export default function PWAInstaller() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [isIos, setIsIos] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
     try {
@@ -52,7 +53,14 @@ export default function PWAInstaller() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!showHint) return;
+    const timer = window.setTimeout(() => setShowHint(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [showHint]);
+
   const dismiss = () => {
+    setShowHint(false);
     setDismissed(true);
     try {
       window.localStorage.setItem(DISMISS_KEY, "1");
@@ -61,7 +69,11 @@ export default function PWAInstaller() {
     }
   };
 
-  const install = async () => {
+  const handleClick = async () => {
+    if (isIos) {
+      setShowHint((current) => !current);
+      return;
+    }
     if (!installEvent) return;
     await installEvent.prompt();
     const choice = await installEvent.userChoice;
@@ -73,36 +85,41 @@ export default function PWAInstaller() {
 
   if (dismissed || (!installEvent && !isIos)) return null;
 
+  const label = isIos ? "Show install instructions" : "Install Neon Hub";
+
   return (
-    <div className="fixed bottom-5 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl border border-cyan-500/30 bg-slate-900/95 p-3 shadow-[0_0_30px_rgba(6,182,212,0.18)] backdrop-blur-md sm:bottom-6">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
-        {isIos ? <Share className="h-5 w-5" /> : <Download className="h-5 w-5" />}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-black uppercase tracking-widest text-slate-100">Install Neon Hub</p>
-        <p className="mt-0.5 truncate text-[10px] font-bold text-slate-400">
-          {isIos ? "Tap Share → Add to Home Screen" : "Play offline, full screen"}
-        </p>
-      </div>
-
-      {installEvent && (
-        <button
-          type="button"
-          onClick={install}
-          className="shrink-0 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-950 transition-all hover:scale-105 active:scale-95"
+    <div className="pointer-events-none fixed bottom-4 left-4 z-[70] flex flex-col items-start sm:bottom-6 sm:left-6">
+      {showHint && (
+        <div
+          role="status"
+          className="pointer-events-auto mb-3 w-[min(17rem,calc(100vw-2rem))] rounded-2xl border border-cyan-500/30 bg-slate-900/95 p-3 text-left shadow-[0_0_30px_rgba(6,182,212,0.18)] backdrop-blur-md"
         >
-          Install
-        </button>
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-100">Add to Home Screen</p>
+            <button
+              type="button"
+              onClick={dismiss}
+              aria-label="Dismiss install hint"
+              className="cursor-pointer rounded-lg p-1 text-slate-500 transition-colors hover:bg-slate-800 hover:text-slate-200"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            Tap <Share className="inline h-3 w-3 align-[-2px] text-cyan-300" aria-hidden="true" /> Share, then choose
+            “Add to Home Screen” to play full screen.
+          </p>
+        </div>
       )}
 
       <button
         type="button"
-        onClick={dismiss}
-        aria-label="Dismiss install prompt"
-        className="shrink-0 rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-800 hover:text-slate-200"
+        onClick={handleClick}
+        aria-label={label}
+        title={label}
+        className="pointer-events-auto flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-cyan-400/40 bg-slate-900/85 text-cyan-300 shadow-[0_0_24px_rgba(6,182,212,0.28)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-cyan-500/15 hover:text-cyan-200 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
       >
-        <X className="h-4 w-4" />
+        {isIos ? <Share className="h-5 w-5" aria-hidden="true" /> : <Download className="h-5 w-5" aria-hidden="true" />}
       </button>
     </div>
   );

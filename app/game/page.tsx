@@ -22,7 +22,6 @@ import {
   QrCode,
   Radar,
   Search,
-  Sparkles,
   Swords,
   Trophy,
   Wind,
@@ -240,9 +239,6 @@ export default function GameMenu() {
     });
   }, [query, category]);
 
-  const featured = filteredGames.find((game) => game.id === "kite-festival");
-  const gridGames = filteredGames.filter((game) => game.id !== "kite-festival");
-
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 font-sans text-slate-100 selection:bg-cyan-500/30">
       {/* Ambient background */}
@@ -253,73 +249,55 @@ export default function GameMenu() {
         <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#e88a9a]/20 blur-[110px]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-28 sm:px-6 md:pb-24">
-        {/* Hero */}
-        <header
-          className={`mb-10 transition-all duration-700 sm:mb-14 ${
-            mounted ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-28 pt-20 sm:px-6 sm:pt-24 md:pb-24">
+        <h1 className="sr-only">Game menu</h1>
+
+        {/* Compact controls */}
+        <div
+          className={`mb-7 flex flex-col gap-3 transition-all duration-700 sm:mb-9 sm:gap-4 ${
+            mounted ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
           }`}
         >
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-slate-900/60 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400 backdrop-blur-md sm:text-xs">
-            <Sparkles size={13} aria-hidden="true" />
-            {GAMES.length} games · one arcade
+          <label className="group flex touch-manipulation items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3 shadow-xl shadow-black/20 backdrop-blur-xl transition-all focus-within:border-cyan-500/60 focus-within:shadow-cyan-500/10">
+            <Search size={18} className="shrink-0 text-slate-500 group-focus-within:text-cyan-400" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search games..."
+              aria-label="Search games"
+              className="w-full bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-slate-500 transition-colors hover:text-slate-200"
+              >
+                Clear
+              </button>
+            )}
+          </label>
+
+          <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Filter games by category">
+            {CATEGORIES.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setCategory(item)}
+                aria-pressed={category === item}
+                className={`shrink-0 snap-start cursor-pointer touch-manipulation rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all active:scale-95 sm:text-[11px] ${
+                  category === item
+                    ? "border-cyan-400/60 bg-cyan-500/15 text-cyan-300 shadow-[0_0_18px_rgba(6,182,212,0.2)]"
+                    : "border-slate-800 bg-slate-900/50 text-slate-500 hover:border-slate-600 hover:text-slate-200"
+                }`}
+              >
+                {item}
+              </button>
+            ))}
           </div>
-
-          <h1 className="max-w-3xl text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-            <span className="text-slate-100">Pick your next </span>
-            <span className="bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-[#ffb27a] bg-clip-text text-transparent">
-              obsession.
-            </span>
-          </h1>
-
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-            Fast arcade classics, brain-bending puzzles and a whole festival in the sky.
-            Search the collection or ask the Game AI Bot for a recommendation.
-          </p>
-
-          {/* Search + filters */}
-          <div className="mt-8 flex flex-col gap-4">
-            <label className="group flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3 shadow-xl shadow-black/20 backdrop-blur-xl transition-all focus-within:border-cyan-500/60 focus-within:shadow-cyan-500/10 sm:max-w-xl">
-              <Search size={18} className="shrink-0 text-slate-500 group-focus-within:text-cyan-400" aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search games, genres or vibes..."
-                aria-label="Search games"
-                className="w-full bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="Clear search"
-                  className="cursor-pointer rounded-full px-2 py-0.5 text-xs text-slate-500 transition-colors hover:text-slate-200"
-                >
-                  Clear
-                </button>
-              )}
-            </label>
-
-            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Filter games by category">
-              {CATEGORIES.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setCategory(item)}
-                  aria-pressed={category === item}
-                  className={`shrink-0 cursor-pointer rounded-full border px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all active:scale-95 ${
-                    category === item
-                      ? "border-cyan-400/60 bg-cyan-500/15 text-cyan-300 shadow-[0_0_18px_rgba(6,182,212,0.2)]"
-                      : "border-slate-800 bg-slate-900/50 text-slate-500 hover:border-slate-600 hover:text-slate-200"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
-        </header>
+        </div>
 
         {filteredGames.length === 0 && (
           <div className="rounded-3xl border border-slate-800 bg-slate-900/60 p-10 text-center backdrop-blur-xl">
@@ -328,49 +306,19 @@ export default function GameMenu() {
           </div>
         )}
 
-        {/* Featured Kite Festival */}
-        {featured && (
-          <Link
-            href={featured.path}
-            className={`group relative mb-8 block overflow-hidden rounded-[28px] border border-[#ffb27a]/30 bg-gradient-to-br from-[#ffb27a]/90 via-[#e88a9a]/85 to-[#b06a9a]/90 p-7 shadow-2xl shadow-[#4a2438]/40 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-20px_rgba(232,138,154,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb27a] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent sm:p-9 ${
-              mounted ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <div className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(circle_at_85%_15%,#fff5e6_0%,transparent_35%),radial-gradient(circle_at_15%_90%,#6a4a8a_0%,transparent_45%)]" />
-            <div className="pointer-events-none absolute -right-6 top-4 hidden h-48 w-48 rotate-12 rounded-[38%_62%_45%_55%] border-2 border-white/40 bg-white/10 blur-[1px] transition-transform duration-700 group-hover:rotate-[24deg] sm:block" />
-            <div className="pointer-events-none absolute right-24 top-28 hidden h-24 w-24 -rotate-12 rounded-[55%_45%_60%_40%] border-2 border-[#fff0df]/60 bg-[#fff0df]/10 sm:block" />
-
-            <div className="relative z-10 max-w-xl">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#4a2438] backdrop-blur-md">
-                <Wind size={12} aria-hidden="true" /> Featured festival
-              </div>
-              <h2 className="font-serif text-3xl font-bold leading-tight text-[#4a2438] sm:text-4xl">
-                KITE FESTIVAL
-                <span className="block text-xl font-normal italic text-[#6a4a8a] sm:text-2xl">paper winds</span>
-              </h2>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#4a2438]/80">
-                {featured.description}
-              </p>
-              <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#4a2438] px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-[#fff0df] transition-transform duration-300 group-hover:gap-3">
-                Fly a kite <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            </div>
-          </Link>
-        )}
-
-        {/* Game grid */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {gridGames.map((game, index) => {
+        {/* Uniform game grid */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {filteredGames.map((game, index) => {
             const Icon = game.icon;
             return (
               <Link
                 href={game.path}
                 key={game.id}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-lg shadow-black/10 backdrop-blur-xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
+                className={`group relative flex h-[280px] touch-manipulation flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg shadow-black/10 backdrop-blur-xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent sm:p-6 ${
                   mounted ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
                 }`}
                 style={{
-                  transitionDelay: `${Math.min(index, 12) * 45}ms`,
+                  transitionDelay: `${Math.min(index, 12) * 40}ms`,
                   boxShadow: `0 18px 45px -30px ${game.glow}`,
                 }}
               >
@@ -378,23 +326,23 @@ export default function GameMenu() {
                   className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${game.gradient} opacity-0 transition-opacity duration-500 group-hover:opacity-[0.08]`}
                 />
 
-                <div className="relative z-10 mb-5 flex items-start justify-between gap-3">
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl border border-slate-700/70 bg-slate-950/70 text-slate-200 transition-transform duration-300 group-hover:scale-110 group-hover:border-transparent group-hover:bg-gradient-to-br ${game.gradient} group-hover:text-slate-950`}>
-                    <Icon size={22} aria-hidden="true" />
+                <div className="relative z-10 mb-4 flex items-start justify-between gap-3">
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-700/70 bg-slate-950/70 text-slate-200 transition-transform duration-300 group-hover:scale-110 group-hover:border-transparent group-hover:bg-gradient-to-br ${game.gradient} group-hover:text-slate-950`}>
+                    <Icon size={20} aria-hidden="true" />
                   </div>
                   <span className="rounded-full border border-slate-700/60 bg-slate-950/40 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">
                     {game.category}
                   </span>
                 </div>
 
-                <h3 className={`relative z-10 bg-gradient-to-r ${game.gradient} bg-clip-text text-lg font-bold text-transparent`}>
+                <h2 className={`relative z-10 min-h-[3rem] bg-gradient-to-r ${game.gradient} bg-clip-text text-base font-bold leading-tight text-transparent sm:text-lg`}>
                   {game.name}
-                </h3>
-                <p className="relative z-10 mt-2 flex-grow text-sm leading-relaxed text-slate-400">
+                </h2>
+                <p className="relative z-10 mt-1 line-clamp-3 text-sm leading-relaxed text-slate-400">
                   {game.description}
                 </p>
 
-                <div className="relative z-10 mt-6 flex items-center justify-between border-t border-slate-800/70 pt-4">
+                <div className="relative z-10 mt-auto flex items-center justify-between border-t border-slate-800/70 pt-4">
                   <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 transition-colors group-hover:text-slate-300">
                     Launch
                   </span>

@@ -48,9 +48,13 @@ The app is installable as a PWA. It includes:
 
 - `public/manifest.webmanifest` with app name, owner link, theme colors, and 192/512 px icons
 - `public/sw.js` for offline caching of the app shell
-- An in-app install banner that appears when the browser supports installation (with an iOS "Add to Home Screen" hint)
+- A floating download icon (bottom-left) that appears when the browser supports installation; on iOS it reveals a short "Add to Home Screen" hint when tapped
 
 Service worker registration only happens in production builds.
+
+## Mobile
+
+Game pages show a dismissible landscape hint on portrait phones for a bigger play area. Portrait play still works — the hint can be closed and remembered.
 
 ## Scripts
 

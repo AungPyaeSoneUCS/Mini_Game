@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import MobileLandscapeHint from "@/components/MobileLandscapeHint";
 import PWAInstaller from "@/components/PWAInstaller";
 import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
@@ -64,6 +65,7 @@ export default function RootLayout({
       <body className="bg-slate-950 text-slate-100 antialiased">
         {children}
         <ThemeToggle />
+        <MobileLandscapeHint />
         <PWAInstaller />
       </body>
     </html>
