@@ -44,6 +44,8 @@ Every page supports a persistent day/night theme. Use the sun/moon button in the
 
 Kite Festival fills the available screen and supports fullscreen via the HUD button or the `F` key. Its "How to play" guide opens as a dismissible dialog instead of taking up game space.
 
+Endless Runner follows the same theme and has its own day/night HUD toggle (day = bright sky with dark terrain, night = starry sky with neon obstacles). The start screen also offers six saved runner colors, Easy/Normal/Hard speed presets (0.8× / 1.0× / 1.5×), a live runner preview, and a "How to play" dialog that pauses an active run. High score, theme, and runner color are saved in `localStorage`.
+
 ## PWA
 
 The app is installable as a PWA. It includes:
