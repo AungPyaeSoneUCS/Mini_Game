@@ -7,9 +7,12 @@ import {
   ArrowRight,
   ArrowUp,
   Clock3,
+  CircleHelp,
   CloudLightning,
   Heart,
   Keyboard,
+  Maximize2,
+  Minimize2,
   MousePointer2,
   Pause,
   Play,
@@ -18,6 +21,7 @@ import {
   Target,
   Trophy,
   Wind,
+  X,
   Zap,
 } from "lucide-react";
 import {
@@ -974,6 +978,10 @@ export default function KiteFestivalPage() {
   const reducedMotionRef = useRef(false);
   const [hud, setHud] = useState<HudState>(() => snapshotHud(engineRef.current));
   const [isLightTheme, setIsLightTheme] = useState(false);
+  const [showHowTo, setShowHowTo] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const howToTriggerRef = useRef<HTMLElement | null>(null);
+  const closeHowToRef = useRef<HTMLButtonElement>(null);
 
   const syncHud = useCallback(() => {
     setHud(snapshotHud(engineRef.current));
@@ -1018,6 +1026,33 @@ export default function KiteFestivalPage() {
     }
     syncHud();
   }, [syncHud]);
+
+  const toggleFullscreen = useCallback(async () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (typeof stage.requestFullscreen === "function") {
+        await stage.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen can be blocked by the browser; the game still works inline.
+    }
+  }, []);
+
+  const openHowTo = useCallback(async () => {
+    howToTriggerRef.current = document.activeElement as HTMLElement | null;
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // Ignore and continue opening the dialog.
+      }
+    }
+    if (engineRef.current.phase === "playing") togglePause();
+    setShowHowTo(true);
+  }, [togglePause]);
 
   const setPad = useCallback((direction: Direction, pressed: boolean) => {
     engineRef.current.pad[direction] = pressed;
@@ -1098,6 +1133,31 @@ export default function KiteFestivalPage() {
   }, []);
 
   useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    if (!showHowTo) return;
+    closeHowToRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setShowHowTo(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      howToTriggerRef.current?.focus();
+    };
+  }, [showHowTo]);
+
+  useEffect(() => {
     const directionForKey = (key: string): Direction | null => {
       switch (key.toLowerCase()) {
         case "arrowup":
@@ -1125,6 +1185,7 @@ export default function KiteFestivalPage() {
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (showHowTo) return;
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName;
       const isControl = tag === "BUTTON" || tag === "A" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
@@ -1143,7 +1204,13 @@ export default function KiteFestivalPage() {
         return;
       }
 
+      if (event.key.toLowerCase() === "f" && !isControl && !event.repeat) {
+        void toggleFullscreen();
+        return;
+      }
+
       if (event.key === "Escape" && !event.repeat) {
+        if (document.fullscreenElement) return;
         togglePause();
         return;
       }
@@ -1170,7 +1237,7 @@ export default function KiteFestivalPage() {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", clearInputs);
     };
-  }, [startRound, togglePause]);
+  }, [startRound, togglePause, toggleFullscreen, showHowTo]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1250,7 +1317,7 @@ export default function KiteFestivalPage() {
 
   return (
     <main
-      className={`relative min-h-[100dvh] overflow-x-hidden px-4 py-5 sm:px-6 lg:py-7 ${isLightTheme ? "text-[#4a2438]" : "text-[#fff0df]"}`}
+      className={`relative h-[100dvh] overflow-hidden px-4 py-4 sm:px-6 sm:py-5 ${isLightTheme ? "text-[#4a2438]" : "text-[#fff0df]"}`}
       style={SERIF}
     >
       <style>{`
@@ -1276,6 +1343,14 @@ export default function KiteFestivalPage() {
         @media (prefers-reduced-motion: reduce) {
           .kf-sheen::after, .kf-bob { animation: none; }
         }
+        .kf-stage:fullscreen,
+        .kf-stage:-webkit-full-screen {
+          width: 100vw !important;
+          height: 100vh !important;
+          max-height: none !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+        }
       `}</style>
 
       <div
@@ -1283,7 +1358,7 @@ export default function KiteFestivalPage() {
         className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_15%_10%,rgba(255,178,122,0.2),transparent_38%),radial-gradient(circle_at_85%_80%,rgba(176,106,154,0.22),transparent_42%)]"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-4">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col gap-3">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
@@ -1299,17 +1374,29 @@ export default function KiteFestivalPage() {
               <h1 className="kf-bob text-2xl font-bold leading-tight drop-shadow-sm sm:text-3xl">Kite Festival</h1>
             </div>
           </div>
-          <div className={`${panelClass} flex items-center gap-2 py-1.5`}>
-            <Trophy size={16} className="text-[#ffb27a]" aria-hidden="true" />
-            <span className="text-[11px] uppercase tracking-[0.18em] opacity-80">Best</span>
-            <span className="text-sm font-semibold tabular-nums">{hud.highScore.toLocaleString("en-US")}</span>
+          <div className="flex items-center gap-2">
+            <div className={`${panelClass} flex items-center gap-2 py-1.5`}>
+              <Trophy size={16} className="text-[#ffb27a]" aria-hidden="true" />
+              <span className="text-[11px] uppercase tracking-[0.18em] opacity-80">Best</span>
+              <span className="text-sm font-semibold tabular-nums">{hud.highScore.toLocaleString("en-US")}</span>
+            </div>
+            <button
+              type="button"
+              onClick={openHowTo}
+              aria-label="How to play"
+              title="How to play"
+              className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-[#fff0df] backdrop-blur-md transition-all duration-200 hover:border-[#ffb27a]/70 hover:bg-white/20 sm:px-4 ${focusClass}`}
+            >
+              <CircleHelp size={16} aria-hidden="true" />
+              <span className="hidden sm:inline">How to play</span>
+            </button>
           </div>
         </header>
 
-        <section aria-label="Kite flying game" className="relative">
+        <section aria-label="Kite flying game" className="relative flex min-h-0 flex-1 flex-col">
           <div
             ref={stageRef}
-            className="relative h-[46dvh] min-h-[340px] w-full max-h-[620px] overflow-hidden rounded-[28px] border border-white/20 bg-[#4a2438]/40 shadow-2xl shadow-[#2b1328]/30 sm:h-[52dvh] lg:h-[56dvh]"
+            className="kf-stage relative min-h-0 w-full flex-1 overflow-hidden rounded-[24px] border border-white/20 bg-[#4a2438]/40 shadow-2xl shadow-[#2b1328]/30"
           >
             <canvas
               ref={canvasRef}
@@ -1396,6 +1483,19 @@ export default function KiteFestivalPage() {
                     <p className="text-xs font-semibold leading-tight">{windLabel}</p>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                  title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen (F)"}
+                  className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-[#fff0df] backdrop-blur-md transition-all duration-200 hover:border-[#ffb27a]/70 hover:bg-white/20 ${focusClass}`}
+                >
+                  {isFullscreen ? (
+                    <Minimize2 size={17} aria-hidden="true" />
+                  ) : (
+                    <Maximize2 size={17} aria-hidden="true" />
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={togglePause}
@@ -1496,12 +1596,10 @@ export default function KiteFestivalPage() {
                       {hud.phase === "paused" ? "Resume" : hud.phase === "over" ? "Fly again" : "Start flying"}
                     </button>
                     {hud.phase === "ready" && (
-                      <a
-                        href="#how-to-play"
-                        className={`${secondaryButtonClass} ${focusClass}`}
-                      >
+                      <button type="button" onClick={openHowTo} className={`${secondaryButtonClass} ${focusClass}`}>
+                        <CircleHelp size={15} aria-hidden="true" />
                         How to play
-                      </a>
+                      </button>
                     )}
                     {hud.phase === "paused" && (
                       <button type="button" onClick={startRound} className={`${secondaryButtonClass} ${focusClass}`}>
@@ -1521,59 +1619,96 @@ export default function KiteFestivalPage() {
             )}
           </div>
 
-          <p className="mt-2 text-center text-xs tracking-wide opacity-75">
-            Arrow keys or WASD to steer · Move the pointer to glide toward it · Space to pause
-          </p>
-        </section>
-
-        <section id="how-to-play" aria-labelledby="how-to-play-heading" className="mt-1">
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 id="how-to-play-heading" className="text-xl font-bold sm:text-2xl">
-              How to play
-            </h2>
-            <span className="text-xs uppercase tracking-[0.22em] text-[#b06a9a]">Three simple winds</span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <article className="group rounded-2xl border border-white/20 bg-gradient-to-br from-[#ffb27a]/20 via-[#e88a9a]/10 to-transparent p-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-[#ffb27a]/50 hover:shadow-lg">
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffb27a]/25 text-[#ffb27a] transition-transform duration-200 group-hover:scale-110">
-                <Keyboard size={18} aria-hidden="true" />
-              </div>
-              <h3 className="text-base font-bold">Steer the silk</h3>
-              <p className="mt-1 text-sm leading-relaxed opacity-80">
-                Use arrow keys, WASD, a pointer, or the on-screen pad. The kite carries momentum and drifts with the wind.
-              </p>
-            </article>
-            <article className="group rounded-2xl border border-white/20 bg-gradient-to-br from-[#e88a9a]/20 via-[#b06a9a]/10 to-transparent p-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-[#e88a9a]/50 hover:shadow-lg">
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#e88a9a]/25 text-[#ffd0d8] transition-transform duration-200 group-hover:scale-110">
-                <MousePointer2 size={18} aria-hidden="true" />
-              </div>
-              <h3 className="text-base font-bold">Gather the wind</h3>
-              <p className="mt-1 text-sm leading-relaxed opacity-80">
-                Collect glowing ribbons and glide through rings. Quick pickups build a combo multiplier before it fades.
-              </p>
-            </article>
-            <article className="group rounded-2xl border border-white/20 bg-gradient-to-br from-[#b06a9a]/20 via-[#6a4a8a]/10 to-transparent p-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-[#b06a9a]/50 hover:shadow-lg">
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#b06a9a]/25 text-[#f2c9e0] transition-transform duration-200 group-hover:scale-110">
-                <CloudLightning size={18} aria-hidden="true" />
-              </div>
-              <h3 className="text-base font-bold">Dodge the squalls</h3>
-              <p className="mt-1 text-sm leading-relaxed opacity-80">
-                Thorn clouds cost one of three lives. Survive sixty seconds and chase the high score saved on this device.
-              </p>
-            </article>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 backdrop-blur-md">
-            <p className="flex items-center gap-2 text-xs opacity-80">
-              <Target size={15} className="text-[#ffb27a]" aria-hidden="true" />
-              Rings are worth 45 points. Orbs start at 10 points and multiply with your combo.
-            </p>
-            <Link href="/game" className={`${secondaryButtonClass} py-1.5 text-xs ${focusClass}`}>
-              <ArrowLeft size={14} aria-hidden="true" />
-              Back to arcade
-            </Link>
-          </div>
         </section>
       </div>
+
+      {showHowTo && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1b0c1c]/70 p-4 backdrop-blur-sm"
+          onClick={() => setShowHowTo(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="kf-how-title"
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-[28px] border border-white/20 bg-[#2b1328]/95 p-5 text-[#fff0df] shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-7"
+          >
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#e88a9a]">Paper winds</p>
+                <h2 id="kf-how-title" className="mt-1 text-2xl font-bold sm:text-3xl">
+                  How to play
+                </h2>
+                <p className="mt-1 text-xs text-[#fff0df]/60">Three simple winds. Press Esc or tap outside to close.</p>
+              </div>
+              <button
+                ref={closeHowToRef}
+                type="button"
+                onClick={() => setShowHowTo(false)}
+                aria-label="Close how to play"
+                title="Close"
+                className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#fff0df] transition-all hover:border-[#ffb27a]/70 hover:bg-white/20 ${focusClass}`}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <article className="rounded-2xl border border-white/15 bg-gradient-to-br from-[#ffb27a]/20 via-[#e88a9a]/10 to-transparent p-4">
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffb27a]/25 text-[#ffb27a]">
+                  <Keyboard size={18} aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-bold">Steer the silk</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[#fff0df]/75">
+                  Use arrow keys, WASD, a pointer, or the on-screen pad. The kite carries momentum and drifts with the wind.
+                </p>
+              </article>
+              <article className="rounded-2xl border border-white/15 bg-gradient-to-br from-[#e88a9a]/20 via-[#b06a9a]/10 to-transparent p-4">
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#e88a9a]/25 text-[#ffd0d8]">
+                  <MousePointer2 size={18} aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-bold">Gather the wind</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[#fff0df]/75">
+                  Collect glowing ribbons and glide through rings. Quick pickups build a combo multiplier before it fades.
+                </p>
+              </article>
+              <article className="rounded-2xl border border-white/15 bg-gradient-to-br from-[#b06a9a]/20 via-[#6a4a8a]/10 to-transparent p-4">
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#b06a9a]/25 text-[#f2c9e0]">
+                  <CloudLightning size={18} aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-bold">Dodge the squalls</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[#fff0df]/75">
+                  Thorn clouds cost one of three lives. Survive sixty seconds and chase the high score saved on this device.
+                </p>
+              </article>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-white/15 bg-white/5 px-4 py-3">
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-[#fff0df]/75">
+                <Target size={15} className="mt-0.5 shrink-0 text-[#ffb27a]" aria-hidden="true" />
+                Rings are worth 45 points. Orbs start at 10 points and multiply with your combo. Space pauses, F toggles
+                fullscreen, and Esc pauses or exits fullscreen.
+              </p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setShowHowTo(false)}
+                className={`${primaryButtonClass} ${focusClass}`}
+              >
+                <Play size={15} aria-hidden="true" />
+                Got it
+              </button>
+              <Link href="/game" className={`${secondaryButtonClass} ${focusClass}`}>
+                <ArrowLeft size={14} aria-hidden="true" />
+                Back to arcade
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -42,6 +42,8 @@ The root route (`/`) redirects to the game menu.
 
 Every page supports a persistent day/night theme. Use the sun/moon button in the top-right corner — the choice is saved in `localStorage` and applied before first paint. The Kite Festival canvas follows the active palette; the other games keep their neon arena artwork.
 
+Kite Festival fills the available screen and supports fullscreen via the HUD button or the `F` key. Its "How to play" guide opens as a dismissible dialog instead of taking up game space.
+
 ## PWA
 
 The app is installable as a PWA. It includes:
