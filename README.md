@@ -40,7 +40,7 @@ The root route (`/`) redirects to the game menu.
 
 ## Day / night mode
 
-Every page supports a persistent day/night theme. Use the sun/moon button in the top-right corner — the choice is saved in `localStorage` and applied before first paint. Game canvases follow the active palette too.
+Every page supports a persistent day/night theme. Use the sun/moon button in the top-right corner — the choice is saved in `localStorage` and applied before first paint. The Kite Festival canvas follows the active palette; the other games keep their neon arena artwork.
 
 ## PWA
 
