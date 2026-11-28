@@ -1,6 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import PWAInstaller from "@/components/PWAInstaller";
+import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
+
+// Applied before paint so day/night mode never flashes the wrong theme.
+const themeScript = `
+(function () {
+  try {
+    var saved = localStorage.getItem("neon-game-hub-theme");
+    var light = saved
+      ? saved === "light"
+      : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+  } catch (error) {
+    document.documentElement.dataset.theme = "dark";
+  }
+})();
+`;
 
 export const metadata: Metadata = {
   title: "Neon Game Hub by AungPyaeSoneUCS",
@@ -28,7 +44,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#020617",
+  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+  ],
 };
 
 export default function RootLayout({
@@ -37,9 +57,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="bg-slate-950 text-slate-100 antialiased">
         {children}
+        <ThemeToggle />
         <PWAInstaller />
       </body>
     </html>

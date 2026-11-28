@@ -20,6 +20,7 @@ The root route (`/`) redirects to the game menu.
 | Route | Page |
 | --- | --- |
 | `/game` | Game menu |
+| `/game/KiteFestival` | Kite Festival — Paper Winds |
 | `/game/EndlessRunner` | Endless Runner |
 | `/game/Game2048` | Neon 2048 |
 | `/game/SimonSays` | Simon Says |
@@ -34,8 +35,12 @@ The root route (`/`) redirects to the game menu.
 | `/game/NeonTicTacToe` | Neon Tic-Tac-Toe |
 | `/game/SlidingTilePuzzle` | Sliding Puzzle |
 | `/game/SysBreach` | Sys Breach |
-| `/game/AIChat` | AI Chat |
+| `/game/AIChat` | Game AI Bot (asks/answers questions about every game) |
 | `/game/QR` | QR Generator |
+
+## Day / night mode
+
+Every page supports a persistent day/night theme. Use the sun/moon button in the top-right corner — the choice is saved in `localStorage` and applied before first paint. Game canvases follow the active palette too.
 
 ## PWA
 

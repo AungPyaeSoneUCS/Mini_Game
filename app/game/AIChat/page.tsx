@@ -2,219 +2,1042 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Bot,
+  ChevronDown,
+  ChevronUp,
+  Gamepad2,
+  Search,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
 
-// --- Preset Data & Responses ---
-const PRESET_QUESTIONS = [
-  "ကွန်ပျူတာတက္ကသိုလ်(ဟင်္သာတ) ဆိုတာ ဘာလဲ",
-  "UCSH ကို ဘယ်အချိန်က စတင်တည်ထောင်ခဲ့သလဲ",
-  "တက္ကသိုလ်ရဲ့ မျှော်မှန်းချက် (Vision) ကဘာလဲ",
-  "တက္ကသိုလ်ရဲ့ ရည်ရွယ်ချက် (Mission) တွေကဘာလဲ",
-  "တက္ကသိုလ်ရဲ့ ရည်မှန်းချက်ပန်းတိုင် (Goals) တွေကဘာလဲ",
-  "တက္ကသိုလ်ရဲ့ မူဝါဒ (Policy) တွေကဘာလဲ",
-  "ဘယ်လိုဘွဲ့တွေ ပေးအပ်ချီးမြှင့်သလဲ",
-  "ကွန်ပျူတာသိပ္ပံ ဆိုတာဘာလဲ",
-  "ကွန်ပျူတာနည်းပညာဆိုတာ ဘာလဲ"
-];
+/* ------------------------------------------------------------------ */
+/* Local knowledge base — no network, fully deterministic              */
+/* ------------------------------------------------------------------ */
 
-// Simple AI Response logic based on preset questions
-const getAIResponse = (question: string): string => {
-  if (question.includes("တည်ထောင်") || question.includes("ဘယ်အချိန်က")) {
-    return "၂၀၀၁ ခုနှစ် စက်တင်ဘာလတွင် အစိုးရကွန်ပျူတာကောလိပ် (GCC) အဖြစ် စတင်တည်ထောင်ခဲ့ပြီး၊ ၂၀၀၇ ခုနှစ်တွင် ကွန်ပျူတာတက္ကသိုလ်(ဟင်္သာတ) [UCSH] အဖြစ် အဆင့်မြှင့်တင်ခဲ့ပါသည်။ တက္ကသိုလ်သည် ဧရာဝတီတိုင်းဒေသကြီး၊ ဟင်္သာတမြို့နယ်တွင် တည်ရှိပြီး သိပ္ပံနှင့်နည်းပညာဝန်ကြီးဌာန လက်အောက်တွင် ပါဝင်ပါသည်။";
-  } else if (question.includes("မျှော်မှန်းချက်") || question.toLowerCase().includes("vision")) {
-    return "UCSH ၏ မျှော်မှန်းချက် (Vision) များမှာ-\n(၁) ဒေသတွင်း ICT နည်းပညာများ ပြန့်ပွားစေရန်\n(၂) ဒေသတွင်း လိုအပ်သော ICT လူ့စွမ်းအားအရင်းအမြစ်များ ဖြည့်ဆည်းပေးရန်\n(၃) ဒေသတွင်း နယ်ပယ်အသီးသီးတွင် ICT အခြေခံ သုတေသနများ ပြုလုပ်ရန်\n(၄) ဒေသတွင်း ICT အခြေခံ စက်မှုလုပ်ငန်းများ ဖွံ့ဖြိုးတိုးတက်စေရန် တို့ဖြစ်ပါသည်။";
-  } else if (question.includes("ရည်ရွယ်ချက်") || question.toLowerCase().includes("mission")) {
-    return "UCSH ၏ ရည်ရွယ်ချက် (Mission) များမှာ-\n(၁) အရည်အသွေးပြည့်ဝသော ICT လူ့စွမ်းအားအရင်းအမြစ်များ မွေးထုတ်ရန်\n(၂) နိုင်ငံတကာစံနှုန်းများနှင့်အညီ ခေတ်မီသင်ရိုးညွှန်းတမ်းများဖြင့် ကျောင်းသားများကို သင်ကြားလေ့ကျင့်ပေးရန်\n(၃) နောက်ဆုံးပေါ်နည်းပညာများကို သင်ထောက်ကူပစ္စည်းများဖြင့် သင်ကြားပေးရန်\n(၄) သိပ္ပံနှင့်နည်းပညာ နယ်ပယ်အသီးသီးတွင် ICT အခြေခံ သုတေသနများ ပြုလုပ်ရန်\n(၅) နိုင်ငံတကာစံနှုန်းများနှင့်ကိုက်ညီသော တက္ကသိုလ်ပတ်ဝန်းကျင်ကောင်းတစ်ခု ဖြစ်လာစေရန် တို့ဖြစ်ပါသည်။";
-  } else if (question.includes("ရည်မှန်းချက်") || question.includes("ပန်းတိုင်") || question.toLowerCase().includes("goal")) {
-    return "UCSH ၏ ရည်မှန်းချက်ပန်းတိုင် (Objectives/Goals) များမှာ-\n(၁) သင်ကြားသင်ယူမှု အရည်အသွေးတိုးတက်စေရန်နှင့် အရည်အသွေးမီ လူ့စွမ်းအားအရင်းအမြစ်များ မွေးထုတ်ရန်\n(၂) ကျောင်းသားများ၏ ကာယ၊ ဉာဏ၊ စာရိတ္တ၊ မိတ္တ၊ ဘောဂ ဟူသော ဗလငါးတန် ဖွံ့ဖြိုးစေရန်\n(၃) နိုင်ငံတကာအဆင့်မီ သင်ရိုးများ၊ သင်ထောက်ကူများနှင့် နည်းပညာများကို အသုံးပြု၍ လေ့ကျင့်ပညာပေးရန်\n(၄) နိုင်ငံနှင့် ဒေသအကျိုးပြု e-government ဝန်ဆောင်မှုများကို အထောက်အကူပြုမည့် ပရောဂျက်များ ဖန်တီးရန်\n(၅) တက္ကသိုလ်၏ ပုံရိပ်ကို မြှင့်တင်ရန်နှင့် သန့်ရှင်း၊ လှပ၊ စိမ်းလန်းသော တက္ကသိုလ်ဖြစ်စေရန်\n(၆) Smart University တစ်ခုဖြစ်လာစေရန် တို့ဖြစ်ပါသည်။";
-  } else if (question.includes("မူဝါဒ") || question.toLowerCase().includes("policy")) {
-    return "UCSH ၏ မူဝါဒ (Policy) များမှာ-\n(၁) စာမေးပွဲအောင်ချက်ရာခိုင်နှုန်း တိုးတက်စေရန်\n(၂) သင်ကြားသင်ယူမှုအရည်အသွေး မြင့်မားတိုးတက်စေရန်\n(၃) နိုင်ငံတကာအဆင့်မီ တက္ကသိုလ်တစ်ခုအဖြစ် ရပ်တည်ရန်\n(၄) လူငယ်များ၏ ကာယနှင့် ဉာဏ ကျန်းမာရေး တိုးတက်စေရန်\n(၅) နိုင်ငံတော်၏ မူဝါဒများနှင့် ညွှန်ကြားချက်များကို အကောင်အထည်ဖော်ရန် တို့ဖြစ်ပါသည်။";
-  } else if (question.includes("ဘွဲ့")) {
-    return "ကွန်ပျူတာတက္ကသိုလ်(ဟင်္သာတ) သည် ပြည်တွင်းပြည်ပရှိ ကွန်ပျူတာသိပ္ပံနှင့် ကွန်ပျူတာနည်းပညာ နယ်ပယ်များအတွက် လိုအပ်သော လူ့စွမ်းအားအရင်းအမြစ်များကို ဖြည့်ဆည်းပေးရန် နိုင်ငံတကာအဆင့်မီ ကွန်ပျူတာသိပ္ပံဘွဲ့ (B.C.Sc.) နှင့် ကွန်ပျူတာနည်းပညာဘွဲ့ (B.C.Tech.) များကို ပေးအပ်ချီးမြှင့်လျက်ရှိပါသည်။";
-  } else if (question.includes("ဟင်္သာတ") || question.includes("UCSH")) { 
-    return "ကွန်ပျူတာတက္ကသိုလ်(ဟင်္သာတ) [UCSH] သည် ဧရာဝတီတိုင်းဒေသကြီး၊ ဟင်္သာတမြို့နယ်တွင် တည်ရှိပြီး သိပ္ပံနှင့်နည်းပညာဝန်ကြီးဌာန လက်အောက်ရှိ အဆင့်မြင့်ပညာတက္ကသိုလ်တစ်ခု ဖြစ်ပါသည်။ ၂၀၀၁ ခုနှစ်တွင် အစိုးရကွန်ပျူတာကောလိပ်အဖြစ် စတင်ခဲ့ပြီး ၂၀၀၇ တွင် တက္ကသိုလ်အဖြစ် ပြောင်းလဲဖွဲ့စည်းခဲ့ပါသည်။";
-  } else if (question.includes("သိပ္ပံ")) {
-    return "ကွန်ပျူတာသိပ္ပံ (Computer Science) ဆိုသည်မှာ ကွန်ပျူတာ ဆော့ဖ်ဝဲလ်စနစ်များ (Software Systems)၊ ပရိုဂရမ်ရေးသားခြင်း (Programming)၊ အယ်လ်ဂိုရီသမ် (Algorithms) များနှင့် အချက်အလက်များ (Data Structures) အကြောင်းကို အဓိကထား လေ့လာရသော ပညာရပ်ဖြစ်ပါသည်။";
-  } else if (question.includes("နည်းပညာ")) {
-    return "ကွန်ပျူတာနည်းပညာ (Computer Technology) ဆိုသည်မှာ ကွန်ပျူတာ ဟာ့ဒ်ဝဲလ်စနစ်များ (Hardware)၊ ကွန်ရက်ချိတ်ဆက်ခြင်း (Networking)၊ Embedded Systems နှင့် အီလက်ထရောနစ် ပစ္စည်းများ၏ လုပ်ဆောင်ပုံများကို လက်တွေ့ အသုံးချလေ့လာရသော ပညာရပ်ဖြစ်ပါသည်။";
-  }
-  return "မေးခွန်းအတွက် ကျေးဇူးတင်ပါသည်။ သင့်မေးခွန်းအား AI စနစ်မှ လက်ခံရရှိပြီး မှတ်တမ်းတင်ထားပါသည်။ နောက်ထပ်သိရှိလိုသည်များကို ဆက်လက်မေးမြန်းနိုင်ပါသည်။";
-};
+type GameCategory =
+  | "Action"
+  | "Puzzle"
+  | "Memory"
+  | "Strategy"
+  | "Quiz"
+  | "Typing"
+  | "Utility"
+  | "Chat";
 
-interface Message {
+interface GameInfo {
   id: string;
-  sender: "user" | "ai";
-  text: string;
-  isTyping?: boolean;
+  name: string;
+  path: string;
+  category: GameCategory;
+  description: string;
+  howToPlay: string;
+  tip: string;
+  keywords: string[];
 }
 
-export default function AIChatPage() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      sender: "ai",
-      text: "မင်္ဂလာပါ။ NEON AI မှ ကြိုဆိုပါတယ်။ ကွန်ပျူတာတက္ကသိုလ်(ဟင်္သာတ) နှင့် ပတ်သက်၍ သင် သိရှိလိုသည်များကို မေးမြန်းနိုင်ပါသည်။",
+const GAMES: GameInfo[] = [
+  {
+    id: "endless-runner",
+    name: "Endless Runner",
+    path: "/game/EndlessRunner",
+    category: "Action",
+    description:
+      "A fast side-scrolling runner: jump over obstacles on a neon grid as the speed keeps climbing.",
+    howToPlay:
+      "Press Space or the Up arrow to jump, and press again for a double jump. Hold Space/Up together with the Right arrow to air-walk over wide gaps while your short fuel meter lasts. The further you run, the faster obstacles arrive.",
+    tip: "Tap jump early and keep the double jump as a safety net — air-walk fuel refills when you land, so save it for the widest gaps.",
+    keywords: [
+      "endless runner",
+      "runner",
+      "endless run",
+      "jump game",
+      "platformer",
+      "parkour",
+      "obstacle course",
+      "double jump",
+      "air walk",
+    ],
+  },
+  {
+    id: "game-2048",
+    name: "Neon 2048",
+    path: "/game/Game2048",
+    category: "Puzzle",
+    description:
+      "Merge numbered tiles on a 4×4 board until you build the glowing 2048 tile.",
+    howToPlay:
+      "Use the arrow keys, WASD, or swipe on touch to slide every tile at once. Matching numbers merge into their sum and a new 2 or 4 appears after each move. Reach 2048 to win; your best score is saved on this device.",
+    tip: "Keep your largest tile pinned in one corner and build the rest of the board around it — never break that corner's row or column.",
+    keywords: [
+      "2048",
+      "game 2048",
+      "neon 2048",
+      "merge tiles",
+      "merge game",
+      "number merge",
+    ],
+  },
+  {
+    id: "simon-says",
+    name: "Simon Says",
+    path: "/game/SimonSays",
+    category: "Memory",
+    description:
+      "Watch a glowing color sequence, then repeat it perfectly as the rounds grow longer.",
+    howToPlay:
+      "Press Start, watch the four pads flash (green, red, yellow, blue), then click them in the same order. Every correct round adds one step to the sequence; a single wrong pad ends the run. Your best streak is saved locally.",
+    tip: "Whisper the color names as they flash and group long sequences into small chunks — that beats trying to memorize the whole pattern at once.",
+    keywords: [
+      "simon says",
+      "simon",
+      "sequence game",
+      "memory lights",
+      "color sequence",
+      "light sequence",
+      "ဆီမွန်",
+    ],
+  },
+  {
+    id: "full-stack-flash",
+    name: "Full-Stack Flash",
+    path: "/game/FullStackFlash",
+    category: "Quiz",
+    description:
+      "A rapid-fire multiple-choice quiz on React, Next.js, Node, databases, and web fundamentals.",
+    howToPlay:
+      "Start the round, read each question, and click one of the four answers. Correct picks build your score while the timer counts down through a bank of 100 technical questions.",
+    tip: "Read the full question before the options — several answers differ by only one word, such as useState versus useMemo.",
+    keywords: [
+      "full stack flash",
+      "fullstack flash",
+      "full-stack flash",
+      "quiz",
+      "trivia",
+      "web dev quiz",
+      "technical quiz",
+      "questions",
+    ],
+  },
+  {
+    id: "guess-puzzle",
+    name: "Life Hacker",
+    path: "/game/GuessPuzzle",
+    category: "Puzzle",
+    description:
+      "Decode everyday-life word puzzles across 100 timed levels and 10 difficulty tiers.",
+    howToPlay:
+      "Read the hint, type the word it describes, and submit before the timer runs out. Levels get longer and trickier in ten tiers, from three-letter objects to long daily-life terms.",
+    tip: "Count the blanks first — the letter count plus the hint usually narrows the answer to one word before you start guessing.",
+    keywords: [
+      "guess puzzle",
+      "life hacker",
+      "lifehacker",
+      "guess the word",
+      "word puzzle",
+      "decode",
+      "riddle",
+      "word guessing",
+      "daily challenges",
+    ],
+  },
+  {
+    id: "memory-match",
+    name: "Neon Match",
+    path: "/game/MemoryMatch",
+    category: "Memory",
+    description:
+      "Flip cards to pair eight matching cyber icons before the clock runs out.",
+    howToPlay:
+      "Click or tap two cards to reveal them. Matching icons stay open; anything else flips back. Clear all eight pairs with as few moves as possible — moves, time, and score are all tracked.",
+    tip: "Remember each card's exact grid position, not just its icon — that is what cuts out repeat turns.",
+    keywords: [
+      "memory match",
+      "neon match",
+      "memory",
+      "match cards",
+      "card flip",
+      "flip cards",
+      "concentration",
+      "pairs game",
+      "မှတ်ဉာဏ်",
+    ],
+  },
+  {
+    id: "myanmar-typing",
+    name: "Myanmar Typing",
+    path: "/game/MyanmarTyping",
+    category: "Typing",
+    description:
+      "Practice Myanmar Unicode typing with timed sentences scored for speed and accuracy.",
+    howToPlay:
+      "Type the displayed Myanmar sentence into the input box exactly as shown. Mistakes reduce accuracy while fast, correct typing raises your words-per-minute score.",
+    tip: "Use a proper Myanmar Unicode keyboard layout and chase a steady rhythm — accuracy first, speed follows naturally.",
+    keywords: [
+      "myanmar typing",
+      "typing",
+      "type game",
+      "typing test",
+      "unicode typing",
+      "keyboard game",
+      "မြန်မာစာ",
+      "စာတိုက်ခြင်း",
+    ],
+  },
+  {
+    id: "neon-breakout",
+    name: "Neon Breakout",
+    path: "/game/NeonBreakout",
+    category: "Action",
+    description:
+      "Bounce a ball with your paddle to shatter a wall of colorful firewall bricks.",
+    howToPlay:
+      "Move the paddle with the Left/Right arrows, A/D, your mouse, or touch. Keep the ball in play and clear all the bricks before losing your lives. Fullscreen mode is available for a bigger field.",
+    tip: "Strike the ball with the edge of the paddle to change its angle — that is how you steer it into untouched brick clusters.",
+    keywords: [
+      "breakout",
+      "neon breakout",
+      "brick breaker",
+      "bricks",
+      "paddle ball",
+      "firewall blocks",
+    ],
+  },
+  {
+    id: "neon-outpost",
+    name: "Neon Outpost",
+    path: "/game/NeonOutpost",
+    category: "Strategy",
+    description:
+      "A turn-based base builder: gather, defend, and survive alien raids until your escape ship is ready.",
+    howToPlay:
+      "Each turn choose one action: Gather Metal, Recharge Core, Build Defense, Repair Base, or Build Ship. Every action advances the clock and aliens raid every fifth turn. Build the escape ship with 100 metal and 50 power to win.",
+    tip: "Recharge when power runs low, then build defenses before turn five — the first raid hits hard with an empty perimeter.",
+    keywords: [
+      "neon outpost",
+      "outpost",
+      "base building",
+      "base builder",
+      "alien swarm",
+      "survival base",
+      "turn-based base",
+    ],
+  },
+  {
+    id: "neon-pong",
+    name: "Neon Pong",
+    path: "/game/NeonPong",
+    category: "Action",
+    description:
+      "A retro paddle duel against a tracking AI — first to five points wins.",
+    howToPlay:
+      "Move your paddle with the arrow keys, A/D, mouse, or touch and return the ball past the AI paddle. Score five points before the computer does; each volley speeds the ball up.",
+    tip: "Aim returns at the corners and vary where the ball hits your paddle — the AI tracks the ball, so sharp angles buy you points.",
+    keywords: [
+      "pong",
+      "neon pong",
+      "retro pong",
+      "paddle duel",
+      "vs computer",
+    ],
+  },
+  {
+    id: "neon-snake",
+    name: "Neon Snake",
+    path: "/game/NeonSnake",
+    category: "Action",
+    description:
+      "Classic grid snake with cyberpunk visuals and three difficulty levels.",
+    howToPlay:
+      "Steer with the arrow keys, WASD, or a swipe. Eat the glowing food to grow and score; hitting a wall or your own tail ends the game. Pick Easy, Normal, or Hard before you start.",
+    tip: "Queue your next turn early and keep a two-square buffer around your own tail — most deaths come from turning into yourself.",
+    keywords: [
+      "snake",
+      "neon snake",
+      "snake game",
+      "grid snake",
+      "စနိတ်း",
+    ],
+  },
+  {
+    id: "neon-ttt",
+    name: "Neon TicTacToe",
+    path: "/game/NeonTicTacToe",
+    category: "Strategy",
+    description:
+      "Glowing 3-in-a-row duel — play a friend or challenge a smart AI opponent.",
+    howToPlay:
+      "Choose Player vs Player or Player vs AI, then click empty cells to place X or O. Get three in a row horizontally, vertically, or diagonally to win; a full board is a draw. Scores are kept during the session.",
+    tip: "Against the AI, take the center first if you can — it wins or blocks immediately, so you need to create two threats at once to beat it.",
+    keywords: [
+      "tic tac toe",
+      "tic-tac-toe",
+      "tictactoe",
+      "ttt",
+      "noughts and crosses",
+      "xo game",
+      "ai opponent",
+    ],
+  },
+  {
+    id: "sliding-tile",
+    name: "Sliding Puzzle",
+    path: "/game/SlidingTilePuzzle",
+    category: "Puzzle",
+    description:
+      "A solvable 3×3 sliding puzzle — put the numbered tiles back in perfect order.",
+    howToPlay:
+      "Click or tap any tile beside the empty space to slide it in. Arrange tiles 1 through 8 with the blank in the bottom-right corner. The shuffle is built from legal moves, so every board is guaranteed solvable.",
+    tip: "Solve the top row first, then the middle row, and finish the last two rows together — random tile shuffling costs dozens of extra moves.",
+    keywords: [
+      "sliding tile",
+      "sliding puzzle",
+      "tile puzzle",
+      "3x3 puzzle",
+      "slide puzzle",
+      "number slide",
+      "8 puzzle",
+    ],
+  },
+  {
+    id: "sys-breach",
+    name: "Sys Breach",
+    path: "/game/SysBreach",
+    category: "Strategy",
+    description:
+      "A cyberpunk deckbuilder roguelike: play combat cards to crack five layers of ICE.",
+    howToPlay:
+      "Each turn you get 3 energy and a hand of cards. Click DDOS for damage, FIREWALL for block, DATA_SPIKE for heavy damage, PROXY_SHIELD, or SYS_REBOOT to heal, then end your turn so the enemy can act. Clear all five floors to win.",
+    tip: "Watch the enemy's telegraphed intent before spending energy — hold a FIREWALL for big attacks and save SYS_REBOOT for after a bad hit.",
+    keywords: [
+      "sys breach",
+      "system breach",
+      "deckbuilder",
+      "deck builder",
+      "roguelike",
+      "card game",
+      "hack game",
+      "cyber deck",
+      "ice",
+    ],
+  },
+  {
+    id: "ai-chat",
+    name: "Game AI Bot",
+    path: "/game/AIChat",
+    category: "Chat",
+    description:
+      "This chat assistant — it answers questions about every game and tool on the site.",
+    howToPlay:
+      "Type a question such as “How to play Neon Snake?” or “Recommend a puzzle game”, or use the quick prompts and browse list above. The bot runs entirely in your browser with no network calls.",
+    tip: "Ask in plain English or with the Burmese keyword examples shown in the prompt chips — both are understood.",
+    keywords: [
+      "game ai bot",
+      "ai chat",
+      "chat bot",
+      "chatbot",
+      "this bot",
+      "assistant",
+      "help bot",
+      "ai bot",
+      "ဘော့တ်",
+    ],
+  },
+  {
+    id: "qr-generator",
+    name: "QR Generator",
+    path: "/game/QR",
+    category: "Utility",
+    description:
+      "Create and customize QR codes for text or links, then export them in several formats.",
+    howToPlay:
+      "Enter a URL or text, pick foreground and background colors, a border style, corner style, and error-correction level, then download the result as PNG, JPG, SVG, or WEBP.",
+    tip: "Keep the foreground much darker than the background and use error level H — scanners read high-contrast codes most reliably.",
+    keywords: ["qr", "qr generator", "qr code", "qrcode", "barcode", "scan code", "ကုဒ်"],
+  },
+  {
+    id: "kite-festival",
+    name: "Kite Festival",
+    path: "/game/KiteFestival",
+    category: "Action",
+    description:
+      "Fly a diamond kite through a drifting 60-second festival sky, collecting orbs and rings while dodging storms.",
+    howToPlay:
+      "Steer with arrow keys, WASD, the pointer, or the on-screen pad; Space pauses. Collect glowing orbs (10 points times your combo) and thread rings (45 points), and avoid thorn clouds — each hit costs one of three lives. Survive the 60-second round to bank your score.",
+    tip: "Chain orbs quickly to build the combo multiplier before it fades, and watch the wind indicator — gusts push your kite off line.",
+    keywords: [
+      "kite festival",
+      "kite",
+      "kite flying",
+      "paper winds",
+      "festival game",
+      "fly a kite",
+      "လေလွှင့်ပွဲ",
+    ],
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Deterministic language understanding                                 */
+/* ------------------------------------------------------------------ */
+
+interface GameLink {
+  label: string;
+  path: string;
+}
+
+interface BotReply {
+  text: string;
+  links: GameLink[];
+}
+
+interface RankedGame {
+  game: GameInfo;
+  score: number;
+}
+
+const CATEGORY_HINTS: Record<GameCategory, string[]> = {
+  Action: ["action", "arcade", "reflex", "reaction", "fast-paced", "fast paced"],
+  Puzzle: ["puzzle", "brain", "logic", "merge", "word game", "number game"],
+  Memory: ["memory", "remember", "recall", "sequence", "matching"],
+  Strategy: ["strategy", "strategic", "turn-based", "tactical", "deck", "planning"],
+  Quiz: ["quiz", "trivia", "knowledge", "questions", "web dev"],
+  Typing: ["typing", "keyboard", "speed", "unicode"],
+  Utility: ["utility", "tool", "generator", "export", "scanner"],
+  Chat: ["chat", "bot", "assistant"],
+};
+
+const QUICK_PROMPTS = [
+  "Which games are available?",
+  "How to play Neon Snake?",
+  "Recommend a puzzle game",
+  "Give me a tip for 2048",
+  "What is Kite Festival?",
+  "Game with AI opponent",
+  "ဂိမ်းတွေ ဘာတွေရှိလဲ? (list games)",
+];
+
+const WELCOME_TEXT =
+  "Hi! I'm Game AI Bot. I know every game and tool on this site — I can describe any of them, explain the controls, recommend one by category, or hand you a pro tip. Ask me below, or use Browse games to explore the full arcade.";
+
+function normalize(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasAny(query: string, words: string[]): boolean {
+  return words.some((word) => query.includes(word));
+}
+
+function rankGames(query: string): RankedGame[] {
+  return GAMES.map((game) => {
+    let score = 0;
+    for (const keyword of game.keywords) {
+      if (query.includes(keyword)) score += keyword.length + 4;
     }
-  ]);
-  const [inputValue, setInputValue] = useState("");
-  const [isAiTyping, setIsAiTyping] = useState(false);
+    return { game, score };
+  })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+function detectCategory(query: string): GameCategory | null {
+  let best: { category: GameCategory; score: number } | null = null;
+  for (const [category, words] of Object.entries(CATEGORY_HINTS) as Array<
+    [GameCategory, string[]]
+  >) {
+    const score = words.reduce(
+      (total, word) => total + (query.includes(word) ? word.length : 0),
+      0,
+    );
+    if (score > 0 && (best === null || score > best.score)) {
+      best = { category, score };
+    }
+  }
+  return best === null ? null : best.category;
+}
+
+function toLink(game: GameInfo, label?: string): GameLink {
+  return { label: label ?? game.name, path: game.path };
+}
+
+function findGame(id: string): GameInfo {
+  return GAMES.find((game) => game.id === id) ?? GAMES[0];
+}
+
+function respondList(): BotReply {
+  const order: GameCategory[] = [
+    "Action",
+    "Puzzle",
+    "Memory",
+    "Strategy",
+    "Quiz",
+    "Typing",
+    "Utility",
+    "Chat",
+  ];
+  const lines = order
+    .map((category) => {
+      const names = GAMES.filter((game) => game.category === category).map(
+        (game) => game.name,
+      );
+      return names.length > 0 ? `${category.toUpperCase()} — ${names.join(", ")}` : "";
+    })
+    .filter((line) => line.length > 0);
+
+  return {
+    text: `I know ${GAMES.length} games and tools on this site:\n\n${lines.join(
+      "\n",
+    )}\n\nTap a link below to jump straight in, or ask me how any of them play.`,
+    links: GAMES.map((game) => toLink(game)),
+  };
+}
+
+function respondInfo(game: GameInfo): BotReply {
+  return {
+    text: `${game.name} — ${game.description}\n\nHow to play: ${game.howToPlay}\n\nPro tip: ${game.tip}\n\nOpen it with the link below.`,
+    links: [toLink(game, `Play ${game.name}`)],
+  };
+}
+
+function respondHowTo(game: GameInfo | null): BotReply {
+  if (game === null) {
+    return {
+      text: "Which game's controls do you want? Tell me the name — for example “How to play Neon Snake?” — or pick one below.",
+      links: [
+        toLink(findGame("neon-snake"), "Neon Snake"),
+        toLink(findGame("kite-festival"), "Kite Festival"),
+        toLink(findGame("game-2048"), "Neon 2048"),
+      ],
+    };
+  }
+  return {
+    text: `Here's how to play ${game.name}:\n\n${game.howToPlay}\n\nPro tip: ${game.tip}`,
+    links: [toLink(game, `Open ${game.name}`)],
+  };
+}
+
+function respondTip(game: GameInfo | null): BotReply {
+  if (game === null) {
+    return {
+      text: "Which game's tip do you want? Try “Give me a tip for 2048” or “Tip for Kite Festival”.",
+      links: [
+        toLink(findGame("game-2048"), "Neon 2048"),
+        toLink(findGame("neon-snake"), "Neon Snake"),
+      ],
+    };
+  }
+  return {
+    text: `Pro tip for ${game.name}:\n${game.tip}\n\nWant the full rules too? Ask “How to play ${game.name}”.`,
+    links: [toLink(game, `Open ${game.name}`)],
+  };
+}
+
+function respondRecommend(query: string, ranked: RankedGame[]): BotReply {
+  const category = detectCategory(query);
+  let pool =
+    category === null || category === "Chat"
+      ? []
+      : GAMES.filter((game) => game.category === category);
+
+  if (pool.length === 0 && ranked.length > 0) pool = [ranked[0].game];
+  if (pool.length === 0) {
+    pool = GAMES.filter((game) =>
+      ["game-2048", "neon-snake", "kite-festival"].includes(game.id),
+    );
+  }
+
+  const pick = pool[query.length % pool.length];
+  const others = pool.filter((game) => game.id !== pick.id);
+  const prefix = category === null ? "" : `${category.toLowerCase()} `;
+
+  return {
+    text: `For a ${prefix}pick, I'd start with ${pick.name}: ${pick.description}\n\nWhy it works: ${pick.tip}${
+      others.length > 0
+        ? `\n\nOther options: ${others.map((game) => game.name).join(", ")}.`
+        : ""
+    }`,
+    links: pool.map((game) => toLink(game)),
+  };
+}
+
+function respondAiOpponent(): BotReply {
+  return {
+    text: "Looking for an AI opponent?\n\n• Neon TicTacToe — choose Player vs AI and face a smart opponent that wins, blocks, and takes the center.\n• Neon Pong — rally against a paddle AI that tracks the ball; first to five points wins.\n\nBoth run entirely in your browser.",
+    links: [
+      toLink(findGame("neon-ttt"), "Play Neon TicTacToe"),
+      toLink(findGame("neon-pong"), "Play Neon Pong"),
+    ],
+  };
+}
+
+function respondIntro(): BotReply {
+  return {
+    text: "I'm Game AI Bot, your guide to this arcade. I can describe any game, explain its controls, recommend something by category, or share a pro tip — in English or with common Burmese keywords. I work locally in your browser, with no login and no network calls.\n\nTry a quick prompt, or browse all 17 games.",
+    links: [{ label: "Open the arcade", path: "/game" }],
+  };
+}
+
+function respondFallback(): BotReply {
+  return {
+    text: "I'm the Game AI Bot, so I'm best at questions about this site's games rather than general topics.\n\nTry asking:\n• Which games are available?\n• How to play Neon Snake?\n• Recommend a puzzle game\n• What is Kite Festival?\n\nBurmese keyword examples are in the prompt chips below — those work too.",
+    links: [{ label: "Browse the arcade", path: "/game" }],
+  };
+}
+
+function getBotReply(raw: string): BotReply {
+  const query = normalize(raw);
+  if (query.length === 0) return respondFallback();
+
+  if (
+    hasAny(query, [
+      "ai opponent",
+      "against the ai",
+      "vs ai",
+      "play against",
+      "computer opponent",
+      "bot opponent",
+      "ai player",
+    ])
+  ) {
+    return respondAiOpponent();
+  }
+
+  const ranked = rankGames(query);
+  const top = ranked.length > 0 ? ranked[0].game : null;
+
+  if (
+    hasAny(query, [
+      "အကြံပြုချက်",
+      "pro tip",
+      "tip for",
+      "tips for",
+      "give me a tip",
+      "any tips",
+      "hint for",
+      "hint",
+    ])
+  ) {
+    return respondTip(top);
+  }
+
+  if (
+    hasAny(query, [
+      "recommend",
+      "suggest",
+      "which should i play",
+      "what should i play",
+      "best game",
+      "အကြံပြု",
+      "ရွေးပေး",
+    ])
+  ) {
+    return respondRecommend(query, ranked);
+  }
+
+  if (
+    hasAny(query, [
+      "how to play",
+      "how do you play",
+      "how do i play",
+      "controls",
+      "instructions",
+      "rules",
+      "ကစားနည်း",
+      "ဘယ်လိုကစား",
+    ])
+  ) {
+    return respondHowTo(top);
+  }
+
+  if (
+    hasAny(query, [
+      "available",
+      "which games",
+      "what games",
+      "list of games",
+      "all games",
+      "game list",
+      "menu",
+      "arcade",
+      "catalog",
+      "ဂိမ်းတွေ",
+      "ဘာတွေရှိ",
+      "ရှိတဲ့ဂိမ်း",
+    ])
+  ) {
+    return respondList();
+  }
+
+  if (
+    hasAny(query, [
+      "who are you",
+      "what can you do",
+      "about this bot",
+      "your name",
+      "who r u",
+      "ဘယ်သူလဲ",
+    ])
+  ) {
+    return respondIntro();
+  }
+
+  if (
+    hasAny(query, [
+      "what is",
+      "what's",
+      "tell me about",
+      "about ",
+      "information",
+      "details",
+      "ကိုးကား",
+      "အကြောင်း",
+    ])
+  ) {
+    return top === null ? respondHowTo(null) : respondInfo(top);
+  }
+
+  return top === null ? respondFallback() : respondInfo(top);
+}
+
+/* ------------------------------------------------------------------ */
+/* Chat UI                                                             */
+/* ------------------------------------------------------------------ */
+
+interface ChatMessage {
+  id: string;
+  sender: "user" | "bot";
+  text: string;
+  links?: GameLink[];
+}
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950";
+
+const SCROLL_STYLE =
+  "[&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-700";
+
+const INITIAL_MESSAGES: ChatMessage[] = [
+  { id: "welcome", sender: "bot", text: WELCOME_TEXT },
+];
+
+export default function AIChatPage() {
+  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const idCounter = useRef(0);
+  const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const nextId = useCallback(() => `msg-${++idCounter.current}`, []);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isAiTyping]);
+    return () => {
+      if (replyTimer.current !== null) clearTimeout(replyTimer.current);
+    };
+  }, []);
 
-  const handleSend = (text: string) => {
-    if (!text.trim() || isAiTyping) return;
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, isTyping]);
 
-    // 1. Add User Message
-    const userMsg: Message = { id: Date.now().toString(), sender: "user", text: text.trim() };
-    setMessages((prev) => [...prev, userMsg]);
-    setInputValue("");
-    setIsAiTyping(true);
+  const filteredGames = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (query.length === 0) return GAMES;
+    return GAMES.filter((game) =>
+      [game.name, game.path, game.category, game.description, ...game.keywords].some(
+        (field) => field.toLowerCase().includes(query),
+      ),
+    );
+  }, [search]);
 
-    // 2. Simulate AI Processing & Typing delay
-    setTimeout(() => {
-      const aiResponseText = getAIResponse(text);
-      const aiMsg: Message = { id: (Date.now() + 1).toString(), sender: "ai", text: aiResponseText };
-      
-      setMessages((prev) => [...prev, aiMsg]);
-      setIsAiTyping(false);
-    }, 1500); // 1.5s delay
-  };
+  const handleSend = useCallback(
+    (raw: string) => {
+      const text = raw.trim();
+      if (text.length === 0 || isTyping) return;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    handleSend(inputValue);
+      setMessages((previous) => [
+        ...previous,
+        { id: nextId(), sender: "user", text },
+      ]);
+      setInput("");
+      setIsTyping(true);
+
+      if (replyTimer.current !== null) clearTimeout(replyTimer.current);
+      replyTimer.current = setTimeout(() => {
+        replyTimer.current = null;
+        setMessages((previous) => [
+          ...previous,
+          { id: nextId(), sender: "bot", ...getBotReply(text) },
+        ]);
+        setIsTyping(false);
+      }, 600);
+    },
+    [isTyping, nextId],
+  );
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    handleSend(input);
   };
 
   return (
-    <div className="flex flex-col h-[100dvh] w-full bg-slate-950 font-sans text-slate-100 overflow-hidden selection:bg-cyan-500/30">
-      
-      {/* Background Animated Grid */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-20" />
+    <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-950 font-sans text-slate-100 selection:bg-cyan-500/30">
+      {/* Soft decorative glows — no hardcoded background colors */}
+      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+        <div className="absolute -left-32 -top-40 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
+        <div className="absolute -bottom-40 -right-32 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-4xl mx-auto flex flex-col h-full p-2 sm:p-4">
-        
-        {/* Navigation & Header */}
-        <div className="w-full shrink-0 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 bg-slate-900/60 p-3 sm:p-4 rounded-2xl border border-slate-800 backdrop-blur-md shadow-lg">
-          <Link 
-            href="/game" 
-            className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-slate-500 hover:text-cyan-400 transition-colors group"
-          >
-            <svg className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            BACK TO ARCADE
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]" />
-            <h1 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 uppercase tracking-widest">
-              NEON AI_CHAT
-            </h1>
-          </div>
-        </div>
-
-        {/* Chat Area */}
-        <div className="flex-1 overflow-y-auto w-full bg-slate-950/80 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col gap-4 custom-scrollbar backdrop-blur-sm">
-          {messages.map((msg) => (
-            <div 
-              key={msg.id} 
-              className={`flex w-full ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-4xl flex-col gap-3 p-2 sm:gap-4 sm:p-4">
+        {/* Header */}
+        <header className="shrink-0 rounded-2xl border border-slate-800 bg-slate-900/70 p-3 shadow-lg backdrop-blur-md sm:p-4">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              href="/game"
+              aria-label="Back to the arcade"
+              className={`group inline-flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 transition-colors hover:text-cyan-300 sm:text-xs ${FOCUS_RING}`}
             >
-              <div 
-                className={`max-w-[85%] sm:max-w-[80%] p-3 sm:p-5 rounded-2xl text-sm sm:text-base leading-relaxed whitespace-pre-line ${
-                  msg.sender === "user" 
-                    ? "bg-cyan-600/20 border border-cyan-500/50 text-cyan-50 rounded-br-none shadow-[0_0_15px_rgba(6,182,212,0.15)]" 
-                    : "bg-slate-800/80 border border-slate-700 text-slate-200 rounded-bl-none shadow-[0_0_15px_rgba(0,0,0,0.5)]"
-                }`}
-              >
-                {msg.sender === "ai" && (
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-emerald-400 text-xs font-bold uppercase tracking-wider">NEON_AI</span>
+              <ArrowLeft size={16} aria-hidden="true" className="transition-transform group-hover:-translate-x-1" />
+              <span className="hidden sm:inline">Back to arcade</span>
+              <span className="sm:hidden">Arcade</span>
+            </Link>
+
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-slate-950 text-cyan-300 shadow-[0_0_18px_rgba(6,182,212,0.25)]">
+                <Bot size={20} aria-hidden="true" />
+                <Sparkles
+                  size={12}
+                  aria-hidden="true"
+                  className="absolute -right-1 -top-1 text-fuchsia-300"
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="truncate bg-gradient-to-r from-cyan-300 via-emerald-300 to-fuchsia-300 bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl">
+                  Game AI Bot
+                </h1>
+                <div className="mt-0.5 inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-950/60 px-2 py-0.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                    Online · knows {GAMES.length} games
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Chat panel */}
+        <div className="flex min-h-0 flex-1 flex-col rounded-3xl border border-slate-800 bg-slate-950/70 p-3 shadow-2xl backdrop-blur-sm sm:p-5">
+          <div
+            role="log"
+            aria-live="polite"
+            aria-label="Conversation with Game AI Bot"
+            className={`min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 ${SCROLL_STYLE}`}
+          >
+            {messages.length === 0 ? (
+              <div className="flex h-full items-center justify-center text-sm text-slate-500">
+                No messages yet. Ask a question to get started.
+              </div>
+            ) : (
+              messages.map((message) => (
+                <div
+                  key={message.id}
+                  className={`flex w-full ${
+                    message.sender === "user" ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  <div
+                    className={`max-w-[90%] rounded-2xl p-3 text-sm leading-relaxed sm:max-w-[80%] sm:p-4 sm:text-base ${
+                      message.sender === "user"
+                        ? "rounded-br-none border border-cyan-500/40 bg-cyan-500/15 text-cyan-50"
+                        : "rounded-bl-none border border-slate-700 bg-slate-800/70 text-slate-200"
+                    }`}
+                  >
+                    {message.sender === "bot" && (
+                      <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300">
+                        <Sparkles size={12} aria-hidden="true" />
+                        Game AI Bot
+                      </div>
+                    )}
+                    <p className="whitespace-pre-line">{message.text}</p>
+                    {message.links !== undefined && message.links.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {message.links.map((link) => (
+                          <Link
+                            key={`${link.path}-${link.label}`}
+                            href={link.path}
+                            className={`inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-slate-950/60 px-2.5 py-1 text-[11px] font-semibold text-cyan-300 transition-colors hover:border-cyan-300 hover:bg-cyan-500/10 ${FOCUS_RING}`}
+                          >
+                            {link.label}
+                            <ArrowUpRight size={12} aria-hidden="true" />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+
+            {isTyping && (
+              <div className="flex w-full justify-start animate-in fade-in duration-300">
+                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-none border border-slate-700 bg-slate-800/70 px-4 py-3">
+                  <span className="sr-only">Game AI Bot is typing</span>
+                  {[0, 1, 2].map((index) => (
+                    <span
+                      key={index}
+                      className="h-2 w-2 animate-bounce rounded-full bg-emerald-400"
+                      style={{ animationDelay: `${index * 150}ms` }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Composer */}
+          <div className="mt-3 shrink-0 space-y-3 border-t border-slate-800/70 pt-3">
+            {/* Quick prompts */}
+            <div
+              role="group"
+              aria-label="Suggested questions"
+              className={`flex gap-2 overflow-x-auto pb-1 ${SCROLL_STYLE}`}
+            >
+              {QUICK_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => handleSend(prompt)}
+                  disabled={isTyping}
+                  className={`shrink-0 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm ${FOCUS_RING}`}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+
+            {/* Browse toggle */}
+            <button
+              type="button"
+              onClick={() => setBrowseOpen((open) => !open)}
+              aria-expanded={browseOpen}
+              className={`inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:border-fuchsia-400/60 hover:text-fuchsia-200 sm:text-sm ${FOCUS_RING}`}
+            >
+              <Gamepad2 size={15} aria-hidden="true" />
+              Browse games
+              <span className="rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                {GAMES.length}
+              </span>
+              {browseOpen ? (
+                <ChevronUp size={14} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={14} aria-hidden="true" />
+              )}
+            </button>
+
+            {/* Searchable game list */}
+            {browseOpen && (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3 backdrop-blur-md">
+                <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 transition-colors focus-within:border-cyan-400">
+                  <Search size={15} aria-hidden="true" className="shrink-0 text-slate-500" />
+                  <label htmlFor="game-search" className="sr-only">
+                    Search games
+                  </label>
+                  <input
+                    id="game-search"
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search games by name or keyword..."
+                    autoComplete="off"
+                    className="min-w-0 flex-1 bg-transparent text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none sm:text-sm"
+                  />
+                  {search.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch("")}
+                      aria-label="Clear game search"
+                      className={`rounded-md p-0.5 text-slate-400 hover:text-slate-100 ${FOCUS_RING}`}
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                {filteredGames.length === 0 ? (
+                  <p className="px-1 py-4 text-center text-xs text-slate-500 sm:text-sm">
+                    No games match “{search}”. Try another name or keyword.
+                  </p>
+                ) : (
+                  <div
+                    className={`mt-3 grid max-h-40 grid-cols-2 gap-2 overflow-y-auto sm:max-h-52 sm:grid-cols-3 lg:grid-cols-4 ${SCROLL_STYLE}`}
+                  >
+                    {filteredGames.map((game) => (
+                      <button
+                        key={game.id}
+                        type="button"
+                        onClick={() => handleSend(`Tell me about ${game.name}`)}
+                        disabled={isTyping}
+                        className={`flex min-w-0 flex-col items-start rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-left transition-colors hover:border-cyan-400/50 hover:bg-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+                      >
+                        <span className="w-full truncate text-xs font-semibold text-slate-200 sm:text-sm">
+                          {game.name}
+                        </span>
+                        <span className="text-[10px] uppercase tracking-widest text-slate-500">
+                          {game.category}
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 )}
-                {msg.text}
               </div>
-            </div>
-          ))}
+            )}
 
-          {/* Typing Indicator */}
-          {isAiTyping && (
-            <div className="flex w-full justify-start animate-in fade-in duration-300">
-              <div className="bg-slate-800/80 border border-slate-700 rounded-2xl rounded-bl-none p-4 flex gap-2 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
-                <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" />
-                <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }} />
-                <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: "0.4s" }} />
-              </div>
-            </div>
-          )}
-          
-          {/* Scroll Anchor */}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input & Preset Area */}
-        <div className="w-full shrink-0 mt-4 flex flex-col gap-3">
-          
-          {/* Preset Chips */}
-          <div className="flex overflow-x-auto gap-2 pb-2 custom-scrollbar snap-x">
-            {PRESET_QUESTIONS.map((q, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSend(q)}
-                disabled={isAiTyping}
-                className="shrink-0 snap-start bg-slate-900 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-950 hover:border-cyan-400 px-4 py-2 rounded-full text-xs sm:text-sm transition-all whitespace-nowrap active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-
-          {/* Chat Input Form */}
-          <form 
-            onSubmit={handleSubmit}
-            className="flex gap-2 bg-slate-900/80 border border-slate-700 p-2 rounded-full shadow-lg backdrop-blur-md focus-within:border-cyan-500 focus-within:shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all"
-          >
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              disabled={isAiTyping}
-              placeholder="သင်သိရှိလိုသည်များကို မေးမြန်းပါ..."
-              className="flex-1 bg-transparent border-none outline-none px-4 text-slate-100 text-sm sm:text-base placeholder:text-slate-500 disabled:opacity-50"
-              autoComplete="off"
-            />
-            <button
-              type="submit"
-              disabled={!inputValue.trim() || isAiTyping}
-              className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-90"
+            {/* Input */}
+            <form
+              onSubmit={handleSubmit}
+              className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/80 p-1.5 shadow-lg backdrop-blur-md transition-colors focus-within:border-cyan-400"
             >
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-              </svg>
-            </button>
-          </form>
+              <label htmlFor="bot-input" className="sr-only">
+                Ask the Game AI Bot a question
+              </label>
+              <input
+                id="bot-input"
+                type="text"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                disabled={isTyping}
+                placeholder="Ask about a game, controls, or tips..."
+                autoComplete="off"
+                className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none disabled:opacity-50 sm:text-base"
+              />
+              <button
+                type="submit"
+                disabled={input.trim().length === 0 || isTyping}
+                aria-label="Send message"
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cyan-500 text-slate-950 transition-colors hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 ${FOCUS_RING}`}
+              >
+                <Send size={17} aria-hidden="true" />
+              </button>
+            </form>
+          </div>
         </div>
-
       </div>
-
-      {/* Global Styles for Scrollbar */}
-      <style dangerouslySetInnerHTML={{__html: `
-        .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
-      `}} />
     </div>
   );
 }
