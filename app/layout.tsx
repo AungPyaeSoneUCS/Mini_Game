@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import GameTopControls from "@/components/GameTopControls";
+import { GameSettingsProvider } from "@/components/GameSettingsProvider";
 import MobileLandscapeHint from "@/components/MobileLandscapeHint";
 import PWAInstaller from "@/components/PWAInstaller";
-import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
 // Applied before paint so day/night mode never flashes the wrong theme.
@@ -63,10 +64,12 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="bg-slate-950 text-slate-100 antialiased">
-        {children}
-        <ThemeToggle />
-        <MobileLandscapeHint />
-        <PWAInstaller />
+        <GameSettingsProvider>
+          {children}
+          <GameTopControls />
+          <MobileLandscapeHint />
+          <PWAInstaller />
+        </GameSettingsProvider>
       </body>
     </html>
   );

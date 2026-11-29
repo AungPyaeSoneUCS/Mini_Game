@@ -4,13 +4,13 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
+import { useGameSettings, type Difficulty } from '@/components/GameSettingsProvider';
 
 // --- Game Constants ---
 const CANVAS_SIZE = 400;
 const GRID_SIZE = 20; // 20x20 grid
 const CELL_SIZE = CANVAS_SIZE / GRID_SIZE;
 
-type Difficulty = 'easy' | 'normal' | 'hard';
 type GameState = 'start' | 'playing' | 'gameover';
 type Point = { x: number; y: number };
 
@@ -25,7 +25,7 @@ export default function NeonSnake() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
   const [gameState, setGameState] = useState<GameState>('start');
-  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const { difficulty } = useGameSettings();
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -314,7 +314,7 @@ export default function NeonSnake() {
 
         {/* Header */}
         <div className="mb-2 sm:mb-4 flex flex-col items-center w-full shrink-0">
-          <div className="w-full flex justify-between items-end px-2">
+          <div className="w-full flex justify-between items-end pl-2 pr-40 sm:pr-44">
             <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-500 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">
               NEON_SNAKE
             </h1>
@@ -359,28 +359,12 @@ export default function NeonSnake() {
             <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center z-10 p-4">
               <div className="bg-slate-900/90 border border-emerald-500/30 p-6 sm:p-8 rounded-3xl text-center shadow-2xl w-full max-w-[90%]">
                 
-                <h3 className="text-slate-300 font-bold mb-3 tracking-widest uppercase text-sm">Select Difficulty</h3>
-                
-                {/* Difficulty Selector */}
-                <div className="flex justify-center gap-2 mb-6">
-                  {(['easy', 'normal', 'hard'] as Difficulty[]).map((level) => {
-                    const isActive = difficulty === level;
-                    const settings = DIFFICULTY_SETTINGS[level];
-                    return (
-                      <button
-                        key={level}
-                        onClick={() => setDifficulty(level)}
-                        className={`flex-1 py-2 rounded-lg text-xs font-black uppercase transition-all ${
-                          isActive 
-                            ? `${settings.color} border-2 ${settings.border} bg-slate-950 shadow-[0_0_10px_currentColor]` 
-                            : 'text-slate-500 border-2 border-slate-800 hover:border-slate-600 bg-slate-900'
-                        }`}
-                      >
-                        {level}
-                      </button>
-                    )
-                  })}
-                </div>
+                <p className="text-slate-300 font-bold mb-1 tracking-widest uppercase text-sm">
+                  {difficulty} mode
+                </p>
+                <p className="text-slate-500 mb-4 text-[10px] tracking-wide">
+                  Change it with the Difficulty button at the top right.
+                </p>
 
                 <p className="text-slate-400 mb-6 text-xs sm:text-sm">Use <strong className="text-emerald-400">WASD</strong>, <strong className="text-emerald-400">Arrows</strong>, <strong className="text-emerald-400">D-Pad</strong>, or <strong className="text-emerald-400">Swipe</strong> to move.</p>
                 

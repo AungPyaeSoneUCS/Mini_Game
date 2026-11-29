@@ -38,13 +38,18 @@ The root route (`/`) redirects to the game menu.
 | `/game/AIChat` | Game AI Bot (asks/answers questions about every game) |
 | `/game/QR` | QR Generator |
 
-## Day / night mode
+## Top controls, day / night mode, and How to play
 
-Every page supports a persistent day/night theme. Use the sun/moon button in the top-right corner — the choice is saved in `localStorage` and applied before first paint. The Kite Festival canvas follows the active palette; the other games keep their neon arena artwork.
+Every page has a fixed top-right control cluster with the day/night toggle. The choice is saved in `localStorage` and applied before first paint. The Kite Festival and Endless Runner canvases follow the active palette; the other games keep their neon arena artwork.
 
-Kite Festival fills the available screen and supports fullscreen via the HUD button or the `F` key. Its "How to play" guide opens as a dismissible dialog instead of taking up game space.
+On every `/game*` page (including the game menu, AI Bot, and QR Generator), the cluster also has a separate **How to play** button beside the theme toggle. It opens a responsive, route-specific guide with the objective, controls, and tips. It closes with **Got it**, the X button, Esc, or an outside click; pressing `?` also opens it. Opening the guide pauses an active Endless Runner or Kite Festival run and resumes it on close.
 
-Endless Runner follows the same theme and has its own day/night HUD toggle (day = bright sky with dark terrain, night = starry sky with neon obstacles). The start screen also offers six saved runner colors, Easy/Normal/Hard speed presets (0.8× / 1.0× / 1.5×), a live runner preview, and a "How to play" dialog that pauses an active run. High score, theme, and runner color are saved in `localStorage`.
+Settings are split into their own buttons instead of being buried on start screens:
+
+- **Customize** (Endless Runner only): six runner colors with a live preview, saved in `localStorage`.
+- **Difficulty** (Endless Runner and Neon Snake): Easy / Normal / Hard. Endless Runner scales starting speed, spawns, and acceleration by 0.8× / 1.0× / 1.5×.
+
+Endless Runner keeps its high score in `localStorage`. Kite Festival fills the available screen and supports fullscreen via the HUD button or the `F` key.
 
 ## PWA
 

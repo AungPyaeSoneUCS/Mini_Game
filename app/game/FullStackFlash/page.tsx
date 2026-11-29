@@ -286,7 +286,7 @@ export default function FullStackFlash() {
       <div className="w-full max-w-md md:max-w-2xl flex flex-col h-full justify-center">
         
         {/* Navigation & Fullscreen */}
-        <div className="w-full mb-4 sm:mb-6 shrink-0 flex justify-between items-center px-2">
+        <div className="w-full mb-4 sm:mb-6 shrink-0 flex justify-between items-center pl-2 pr-40 sm:pr-44">
           <Link 
             href="/game" 
             className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-slate-500 hover:text-cyan-400 transition-colors group"

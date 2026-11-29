@@ -327,7 +327,7 @@ export default function SysBreach() {
     >
       
       {/* Top Navigation Bar - Safely pinned above overlays */}
-      <div className="w-full max-w-5xl flex justify-between items-center mb-2 px-2 shrink-0 relative z-30">
+      <div className="w-full max-w-5xl flex justify-between items-center mb-2 pl-2 pr-40 sm:pr-44 shrink-0 relative z-30">
         <Link 
           href="/game" 
           className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-slate-500 hover:text-emerald-400 transition-colors group bg-slate-900/50 p-2 rounded-lg backdrop-blur-md border border-slate-800"

@@ -3,7 +3,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, CircleHelp, Maximize2, Minimize2, Moon, Sun, X } from "lucide-react";
+import { ArrowDown, Maximize2, Minimize2 } from "lucide-react";
+import { RUNNER_COLOR_OPTIONS, useGameSettings, type Difficulty } from "@/components/GameSettingsProvider";
 
 // Game Constants
 const CANVAS_WIDTH = 800;
@@ -20,31 +21,18 @@ const MAX_SPEED_MULTIPLIER = 2.4;
 const SPAWN_RATE_FRAMES = 85;
 const MAX_AIR_WALK_FUEL = 60; // 60 frames = 1 second of air walking
 
-const THEME_KEY = "neon-game-hub-theme";
-const COLOR_KEY = "endless-runner-color";
 const HIGH_SCORE_KEY = "endless-runner-high-score";
 
 type Theme = "dark" | "light";
 type GameState = "start" | "playing" | "paused" | "gameover";
-type Difficulty = "easy" | "normal" | "hard";
-type RunnerColorId = "red" | "blue" | "green" | "yellow" | "purple" | "cyan";
 
-const DIFFICULTIES: { id: Difficulty; label: string; multiplier: number; note: string }[] = [
-  { id: "easy", label: "Easy", multiplier: 0.8, note: "0.8× start" },
-  { id: "normal", label: "Normal", multiplier: 1, note: "1.0× start" },
-  { id: "hard", label: "Hard", multiplier: 1.5, note: "1.5× start" },
-];
+const DIFFICULTY_MULTIPLIERS: Record<Difficulty, number> = {
+  easy: 0.8,
+  normal: 1,
+  hard: 1.5,
+};
 
-const RUNNER_COLORS: { id: RunnerColorId; label: string; main: string; light: string; dark: string; glow: string }[] = [
-  { id: "red", label: "Red", main: "#ef4444", light: "#fca5a5", dark: "#b91c1c", glow: "rgba(239,68,68,0.65)" },
-  { id: "blue", label: "Blue", main: "#3b82f6", light: "#93c5fd", dark: "#1d4ed8", glow: "rgba(59,130,246,0.65)" },
-  { id: "green", label: "Green", main: "#10b981", light: "#34d399", dark: "#047857", glow: "rgba(16,185,129,0.65)" },
-  { id: "yellow", label: "Yellow", main: "#eab308", light: "#fde047", dark: "#a16207", glow: "rgba(234,179,8,0.65)" },
-  { id: "purple", label: "Purple", main: "#a855f7", light: "#d8b4fe", dark: "#7e22ce", glow: "rgba(168,85,247,0.65)" },
-  { id: "cyan", label: "Cyan", main: "#06b6d4", light: "#67e8f9", dark: "#0e7490", glow: "rgba(6,182,212,0.65)" },
-];
-
-const DEFAULT_RUNNER = RUNNER_COLORS[2];
+const DEFAULT_RUNNER = RUNNER_COLOR_OPTIONS[2];
 
 interface Palette {
   skyTop: string;
@@ -134,18 +122,12 @@ export default function EndlessRunner() {
   const [highScore, setHighScore] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [theme, setTheme] = useState<Theme>("dark");
-  const [runnerColorId, setRunnerColorId] = useState<RunnerColorId>(DEFAULT_RUNNER.id);
-  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
-  const [showHowTo, setShowHowTo] = useState(false);
 
   const themeRef = useRef<Theme>("dark");
   const runnerColorRef = useRef(DEFAULT_RUNNER);
-  const howToTriggerRef = useRef<HTMLElement | null>(null);
-  const closeHowToRef = useRef<HTMLButtonElement>(null);
   const pausedForModalRef = useRef(false);
 
-  const runnerColor = RUNNER_COLORS.find((color) => color.id === runnerColorId) ?? DEFAULT_RUNNER;
-  const difficultyInfo = DIFFICULTIES.find((item) => item.id === difficulty) ?? DIFFICULTIES[1];
+  const { runnerColor, difficulty } = useGameSettings();
 
   // Mutable engine state to bypass React renders for 60FPS performance
   const engine = useRef({
@@ -173,59 +155,26 @@ export default function EndlessRunner() {
     animationId: 0,
   });
 
-  // Follow the shared day/night theme so the HUD toggle and global toggle stay in sync.
+  // Follow the shared day/night theme (the toggle lives in the global top bar).
   useEffect(() => {
-    const applyTheme = (value: string) => {
-      const next: Theme = value === "light" ? "light" : "dark";
+    const applyTheme = () => {
+      const next: Theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
       themeRef.current = next;
       setTheme(next);
     };
-
-    let initial: Theme = "dark";
-    try {
-      const stored = window.localStorage.getItem(THEME_KEY);
-      if (stored === "light" || stored === "dark") initial = stored;
-    } catch {
-      /* storage may be unavailable */
-    }
-    document.documentElement.dataset.theme = initial;
-    applyTheme(initial);
-
-    const onThemeChange = (event: Event) => {
-      applyTheme((event as CustomEvent<string>).detail);
-    };
-    const observer = new MutationObserver(() => {
-      applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-    });
+    applyTheme();
+    const observer = new MutationObserver(applyTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    window.addEventListener("themechange", onThemeChange);
-
+    window.addEventListener("themechange", applyTheme);
     return () => {
       observer.disconnect();
-      window.removeEventListener("themechange", onThemeChange);
+      window.removeEventListener("themechange", applyTheme);
     };
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    const next: Theme = themeRef.current === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try {
-      window.localStorage.setItem(THEME_KEY, next);
-    } catch {
-      /* storage may be unavailable */
-    }
-    themeRef.current = next;
-    setTheme(next);
-    window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
-  }, []);
-
-  // Restore saved runner color and high score after hydration.
+  // Restore the high score after hydration.
   useEffect(() => {
     try {
-      const storedColor = window.localStorage.getItem(COLOR_KEY);
-      if (RUNNER_COLORS.some((item) => item.id === storedColor)) {
-        setRunnerColorId(storedColor as RunnerColorId);
-      }
       const storedScore = Number(window.localStorage.getItem(HIGH_SCORE_KEY));
       if (Number.isFinite(storedScore) && storedScore > 0) {
         setHighScore(storedScore);
@@ -236,17 +185,8 @@ export default function EndlessRunner() {
   }, []);
 
   useEffect(() => {
-    runnerColorRef.current = RUNNER_COLORS.find((item) => item.id === runnerColorId) ?? DEFAULT_RUNNER;
-  }, [runnerColorId]);
-
-  const selectRunnerColor = (id: RunnerColorId) => {
-    setRunnerColorId(id);
-    try {
-      window.localStorage.setItem(COLOR_KEY, id);
-    } catch {
-      /* storage may be unavailable */
-    }
-  };
+    runnerColorRef.current = runnerColor;
+  }, [runnerColor]);
 
   // Fullscreen listener
   useEffect(() => {
@@ -321,7 +261,7 @@ export default function EndlessRunner() {
   };
 
   const startGame = () => {
-    const multiplier = DIFFICULTIES.find((item) => item.id === difficulty)?.multiplier ?? 1;
+    const multiplier = DIFFICULTY_MULTIPLIERS[difficulty];
     engine.current = {
       ...engine.current,
       frames: 0,
@@ -383,30 +323,30 @@ export default function EndlessRunner() {
     engine.current.keys = {};
   };
 
-  const openHowTo = useCallback(() => {
-    howToTriggerRef.current = document.activeElement as HTMLElement | null;
-    if (document.fullscreenElement) {
-      void document.exitFullscreen().catch(() => {
-        /* ignore fullscreen exit errors */
+  // The global guide pauses an active run and resumes it when closed.
+  useEffect(() => {
+    const onGuideOpen = () => {
+      clearKeys();
+      setGameState((current) => {
+        if (current === "playing") {
+          pausedForModalRef.current = true;
+          return "paused";
+        }
+        return current;
       });
-    }
-    clearKeys();
-    if (gameState === "playing") {
-      pausedForModalRef.current = true;
-      setGameState("paused");
-    } else {
-      pausedForModalRef.current = false;
-    }
-    setShowHowTo(true);
-  }, [gameState]);
-
-  const closeHowTo = useCallback(() => {
-    setShowHowTo(false);
-    if (pausedForModalRef.current) {
+    };
+    const onGuideClose = () => {
+      if (!pausedForModalRef.current) return;
       pausedForModalRef.current = false;
       clearKeys();
       setGameState("playing");
-    }
+    };
+    window.addEventListener("game-guide:open", onGuideOpen);
+    window.addEventListener("game-guide:close", onGuideClose);
+    return () => {
+      window.removeEventListener("game-guide:open", onGuideOpen);
+      window.removeEventListener("game-guide:close", onGuideClose);
+    };
   }, []);
 
   // Redraw on theme changes even while the game is not running.
@@ -841,7 +781,7 @@ export default function EndlessRunner() {
   // Keyboard Event Listeners
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (showHowTo) return;
+      if (gameState === "paused") return;
       engine.current.keys[e.code] = true;
 
       if (e.code === "Space" || e.code === "ArrowUp") {
@@ -871,31 +811,11 @@ export default function EndlessRunner() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [gameState, showHowTo, toggleFullScreen]);
-
-  // Modal: focus management and Esc to close
-  useEffect(() => {
-    if (!showHowTo) return;
-    closeHowToRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        closeHowTo();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown, true);
-      howToTriggerRef.current?.focus();
-    };
-  }, [showHowTo, closeHowTo]);
+  }, [gameState, toggleFullScreen]);
 
   // Touch Event Listeners for Mobile
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (showHowTo) return;
+    if (gameState === "paused") return;
     e.preventDefault();
     if (gameState === "playing") {
       const rect = e.currentTarget.getBoundingClientRect();
@@ -923,13 +843,13 @@ export default function EndlessRunner() {
     <main className="relative flex min-h-[100dvh] w-full select-none flex-col items-center overflow-hidden bg-slate-950 px-2 py-3 font-mono text-slate-100 sm:px-4 sm:py-4">
       <div className="flex w-full max-w-6xl flex-1 flex-col justify-center gap-3">
         {/* Header & Controls */}
-        <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2 pr-12 sm:pr-14">
+        <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2 pr-40 sm:pr-44">
           <div>
             <h1 className="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-2xl font-black uppercase tracking-widest text-transparent drop-shadow-[0_0_15px_rgba(16,185,129,0.5)] sm:text-3xl md:text-4xl">
               Neon Runner
             </h1>
             <p className="mt-0.5 hidden text-[10px] uppercase tracking-[0.28em] text-slate-500 sm:block">
-              {difficultyInfo.label} mode · {theme === "light" ? "day" : "night"}
+              {difficulty} mode · {theme === "light" ? "day" : "night"}
             </p>
           </div>
 
@@ -938,26 +858,6 @@ export default function EndlessRunner() {
               <span className="font-bold text-emerald-400 text-xs sm:text-lg md:text-xl">SCORE: {score}</span>
               <span className="font-bold text-cyan-400 text-xs sm:text-lg md:text-xl">HIGH: {highScore}</span>
             </div>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "light" ? "Switch to night mode" : "Switch to day mode"}
-              title={theme === "light" ? "Switch to night mode" : "Switch to day mode"}
-              className={`flex h-9 w-9 cursor-pointer touch-manipulation items-center justify-center rounded-lg border border-slate-700 bg-slate-900/80 text-slate-300 transition-all hover:-translate-y-0.5 hover:border-cyan-400 hover:text-cyan-300 active:translate-y-0 sm:h-10 sm:w-10 ${focusRing}`}
-            >
-              {theme === "light" ? <Moon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" /> : <Sun className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={openHowTo}
-              aria-label="How to play"
-              title="How to play"
-              className={`flex h-9 w-9 cursor-pointer touch-manipulation items-center justify-center rounded-lg border border-slate-700 bg-slate-900/80 text-slate-300 transition-all hover:-translate-y-0.5 hover:border-cyan-400 hover:text-cyan-300 active:translate-y-0 sm:h-10 sm:w-10 ${focusRing}`}
-            >
-              <CircleHelp className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-            </button>
 
             <button
               type="button"
@@ -1022,113 +922,33 @@ export default function EndlessRunner() {
           {/* Start Screen Overlay */}
           {gameState === "start" && (
             <div className="absolute inset-0 z-10 flex items-center justify-center overflow-y-auto bg-slate-900/80 p-3 backdrop-blur-sm sm:p-5">
-              <div className="my-auto w-full max-w-lg rounded-3xl border border-emerald-500/30 bg-slate-950/95 p-4 text-center shadow-2xl sm:p-7">
+              <div className="my-auto w-full max-w-md rounded-3xl border border-emerald-500/30 bg-slate-950/95 p-5 text-center shadow-2xl sm:p-7">
                 <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-emerald-400">Endless arcade</p>
                 <h2 className="mt-1 text-2xl font-black uppercase tracking-widest text-slate-100 sm:text-3xl">Neon Runner</h2>
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openHowTo();
-                  }}
-                  className={`mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-700 px-3 py-1 text-[11px] font-bold text-slate-300 transition-colors hover:border-cyan-400 hover:text-cyan-300 ${focusRing}`}
-                >
-                  <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
-                  How to play
-                </button>
+                <p className="mt-3 text-sm text-slate-300">
+                  Press <strong className="text-emerald-400">SPACE</strong> or <strong className="text-emerald-400">TAP</strong> to jump.
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Hold <strong className="text-cyan-400">SPACE + ➡️</strong> (or hold right-screen) in mid-air to <strong className="text-cyan-400">Air-Walk</strong>.
+                </p>
 
-                {/* Settings */}
-                <div className="mt-4 grid gap-3 text-left sm:grid-cols-2">
-                  {/* Theme + runner preview */}
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Mode</span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleTheme();
-                        }}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-700 bg-slate-950/70 px-2.5 py-1 text-[11px] font-bold text-slate-200 transition-colors hover:border-cyan-400 ${focusRing}`}
-                      >
-                        {theme === "light" ? <Sun className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" /> : <Moon className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />}
-                        {theme === "light" ? "Day" : "Night"}
-                      </button>
-                    </div>
-                    <div className="mt-2 flex items-center gap-3">
-                      <svg viewBox="0 0 40 48" className="h-12 w-10 shrink-0" aria-hidden="true" style={{ filter: `drop-shadow(0 0 5px ${runnerColor.glow})` }}>
-                        <circle cx="22" cy="10" r="6" fill={runnerColor.main} />
-                        <path d="M22 16 L18 34" stroke={runnerColor.main} strokeWidth="5" strokeLinecap="round" />
-                        <path
-                          d="M18 34 L10 44 M18 34 L27 44 M21 21 L12 29 M21 21 L31 26"
-                          stroke={runnerColor.light}
-                          strokeWidth="4"
-                          strokeLinecap="round"
-                          fill="none"
-                        />
-                      </svg>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Runner</p>
-                        <p className="text-xs font-bold" style={{ color: runnerColor.light }}>
-                          {runnerColor.label} preview
-                        </p>
-                      </div>
-                    </div>
+                <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-3 text-left">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Current setup</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
+                    <span>
+                      Runner: <strong style={{ color: runnerColor.light }}>{runnerColor.label}</strong>
+                    </span>
+                    <span>
+                      Difficulty: <strong className="text-emerald-400">{difficulty}</strong>
+                    </span>
+                    <span>
+                      Mode: <strong className="text-cyan-400">{theme === "light" ? "day" : "night"}</strong>
+                    </span>
                   </div>
-
-                  {/* Difficulty */}
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Difficulty</p>
-                    <div className="mt-2 grid grid-cols-3 gap-1.5">
-                      {DIFFICULTIES.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-pressed={difficulty === item.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDifficulty(item.id);
-                          }}
-                          className={`cursor-pointer rounded-xl border px-1 py-2 text-center transition-all active:scale-95 ${
-                            difficulty === item.id
-                              ? "border-emerald-400/70 bg-emerald-500/15 text-emerald-300 shadow-[0_0_14px_rgba(16,185,129,0.18)]"
-                              : "border-slate-700 bg-slate-950/60 text-slate-400 hover:border-slate-500 hover:text-slate-200"
-                          } ${focusRing}`}
-                        >
-                          <span className="block text-[11px] font-bold">{item.label}</span>
-                          <span className="block text-[9px] opacity-70">{item.note}</span>
-                        </button>
-                      ))}
-                    </div>
-                    <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-                      Speed, spawns and acceleration scale together.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Runner colors */}
-                <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-3 text-left">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Runner color</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {RUNNER_COLORS.map((color) => (
-                      <button
-                        key={color.id}
-                        type="button"
-                        aria-label={`${color.label} runner`}
-                        aria-pressed={runnerColorId === color.id}
-                        title={color.label}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          selectRunnerColor(color.id);
-                        }}
-                        className={`h-8 w-8 cursor-pointer rounded-full border-2 transition-transform hover:scale-110 active:scale-95 ${
-                          runnerColorId === color.id ? "scale-110 border-white ring-2 ring-cyan-400/70" : "border-slate-700/80"
-                        } ${focusRing}`}
-                        style={{ backgroundColor: color.main, boxShadow: runnerColorId === color.id ? `0 0 14px ${color.glow}` : undefined }}
-                      />
-                    ))}
-                  </div>
+                  <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+                    Use the Customize, Difficulty, and How to play buttons at the top right to change these before you run.
+                  </p>
                 </div>
 
                 <button
@@ -1185,89 +1005,6 @@ export default function EndlessRunner() {
           Space / ↑ jump · ↓ duck · hold Space + → air-walk · F fullscreen
         </p>
       </div>
-
-      {/* How to Play Modal */}
-      {showHowTo && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-5"
-          onClick={closeHowTo}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="runner-how-title"
-            onClick={(event) => event.stopPropagation()}
-            className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-2xl shadow-black/50 sm:p-7"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-cyan-400">Field manual</p>
-                <h2 id="runner-how-title" className="mt-1 text-2xl font-black uppercase tracking-widest sm:text-3xl">
-                  How to play
-                </h2>
-                <p className="mt-1 text-[11px] text-slate-400">Press Esc, tap outside, or use Got It to close.</p>
-              </div>
-              <button
-                ref={closeHowToRef}
-                type="button"
-                onClick={closeHowTo}
-                aria-label="Close how to play"
-                title="Close"
-                className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-300 transition-colors hover:border-cyan-400 hover:text-cyan-300 ${focusRing}`}
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <section className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-                <h3 className="text-sm font-bold text-emerald-400">Controls</h3>
-                <ul className="mt-2 space-y-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                  <li>
-                    <strong className="text-slate-100">Jump:</strong> Space or ↑. Tap the left side of the arena on mobile.
-                  </li>
-                  <li>
-                    <strong className="text-slate-100">Double jump:</strong> press Space / ↑ again while airborne.
-                  </li>
-                  <li>
-                    <strong className="text-slate-100">Duck:</strong> hold ↓ (or S), or hold the on-screen DUCK button, to slip under floating obstacles.
-                  </li>
-                  <li>
-                    <strong className="text-slate-100">Air-walk:</strong> hold Space + → (or tap and hold the right side of the arena) to glide briefly.
-                  </li>
-                  <li>
-                    <strong className="text-slate-100">Fullscreen:</strong> press F or use the fullscreen button.
-                  </li>
-                </ul>
-              </section>
-
-              <section className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-                <h3 className="text-sm font-bold text-cyan-400">Objective</h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                  Dodge every obstacle and survive as long as possible. Each obstacle you clear earns 10 points — beat
-                  your high score, which is saved on this device.
-                </p>
-                <h3 className="mt-4 text-sm font-bold text-cyan-400">Difficulty &amp; modes</h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                  Easy starts at 0.8×, Normal at 1.0×, and Hard at 1.5×. Starting speed, obstacle spawn intervals, and
-                  acceleration all scale with your choice. Day and night modes change the art only, never the fairness.
-                </p>
-              </section>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] text-slate-500">Runner color and theme are saved automatically.</p>
-              <button
-                type="button"
-                onClick={closeHowTo}
-                className={`cursor-pointer rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-black text-slate-950 transition-transform hover:scale-105 hover:bg-emerald-400 active:scale-95 ${focusRing}`}
-              >
-                Got it
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

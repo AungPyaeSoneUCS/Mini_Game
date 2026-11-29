@@ -388,7 +388,7 @@ export default function NeonPong() {
 
         {/* Header */}
         <div className="mb-2 sm:mb-4 flex flex-col items-center w-full max-w-[400px] shrink-0">
-          <div className="w-full flex justify-between items-end px-2">
+          <div className="w-full flex justify-between items-end pl-2 pr-40 sm:pr-44">
             <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]">
               Neon Pong
             </h1>

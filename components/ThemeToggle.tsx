@@ -41,7 +41,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isLight ? "Switch to night mode" : "Switch to day mode"}
       title={isLight ? "Switch to night mode" : "Switch to day mode"}
-      className="fixed right-4 top-4 z-[9998] inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-700/70 bg-slate-900/70 text-slate-200 shadow-lg shadow-black/20 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:text-cyan-300 hover:shadow-cyan-500/20 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent sm:right-6 sm:top-6"
+      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-700/70 bg-slate-900/80 text-slate-200 shadow-lg shadow-black/20 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:text-cyan-300 hover:shadow-cyan-500/20 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
     >
       {mounted ? (
         isLight ? (
