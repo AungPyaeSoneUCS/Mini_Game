@@ -281,12 +281,12 @@ export default function FullStackFlash() {
   return (
     <div 
       ref={containerRef}
-      className={`h-[100dvh] w-full flex flex-col items-center justify-center bg-slate-950 text-slate-100 overflow-hidden select-none font-sans p-2 sm:p-4 transition-all ${isFullscreen ? 'rounded-none' : ''}`}
+      className={`flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 p-2 pt-16 text-slate-100 transition-all select-none font-sans sm:p-4 sm:pt-20 ${isFullscreen ? 'rounded-none' : ''}`}
     >
-      <div className="w-full max-w-md md:max-w-2xl flex flex-col h-full justify-center">
+      <div className="flex w-full max-w-md flex-col justify-center md:max-w-2xl">
         
         {/* Navigation & Fullscreen */}
-        <div className="w-full mb-4 sm:mb-6 shrink-0 flex justify-between items-center pl-2 pr-40 sm:pr-44">
+        <div className="mb-4 flex w-full shrink-0 items-center justify-between gap-3 pl-2 sm:mb-6">
           <Link 
             href="/game" 
             className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-slate-500 hover:text-cyan-400 transition-colors group"

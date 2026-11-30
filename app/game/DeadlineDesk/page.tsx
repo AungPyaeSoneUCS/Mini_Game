@@ -444,8 +444,8 @@ export default function DeadlineDeskPage() {
         className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.55),transparent_58%),radial-gradient(ellipse_at_85%_90%,rgba(212,163,115,0.2),transparent_42%)]"
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-7xl flex-col px-3 pb-6 pt-3 sm:px-6 sm:pb-8 sm:pt-5">
-        <header className="border-b-2 border-[#1e293b] pb-2 pr-40 sm:pr-44">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-7xl flex-col px-3 pb-6 pt-16 sm:px-6 sm:pb-8 sm:pt-20">
+        <header className="border-b-2 border-[#1e293b] pb-2">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-2.5 sm:gap-4">
               <Link

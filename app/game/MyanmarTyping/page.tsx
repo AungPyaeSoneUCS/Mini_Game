@@ -1642,13 +1642,12 @@ export default function MyanmarTypingGame() {
         }
       `}</style>
 
-      {/* h-[100dvh] guarantees fitting in one view without scrolling on mobile */}
-      <main className="h-[100dvh] w-screen overflow-hidden bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-2 sm:p-4">
+      <main className="flex min-h-[100dvh] w-full flex-col items-center bg-slate-950 px-2 pb-5 pt-16 text-slate-100 sm:px-4 sm:pb-6 sm:pt-20">
         
-        <div className="w-full max-w-4xl flex flex-col h-full max-h-[800px] justify-center">
+        <div className="my-auto flex w-full max-w-4xl flex-col gap-3">
           
           {/* Back to Menu Navigation */}
-          <div className="w-full mb-3 px-2 shrink-0">
+          <div className="w-full px-2 shrink-0">
             <Link 
               href="/game" 
               className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-slate-500 hover:text-amber-400 transition-colors group"
@@ -1665,7 +1664,7 @@ export default function MyanmarTypingGame() {
             </Link>
           </div>
 
-          <section className="flex flex-col flex-1 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-800 bg-slate-900 shadow-2xl relative">
+          <section className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl sm:rounded-3xl">
             
             {/* ================= STATS ================= */}
             <div className="px-3 pt-3 md:px-6 md:pt-6 shrink-0">
@@ -1695,7 +1694,7 @@ export default function MyanmarTypingGame() {
             </div>
 
             {/* ================= TYPING SECTION ================= */}
-            <div className="px-3 pb-3 pt-3 md:px-6 md:pb-6 flex flex-col flex-1 overflow-hidden">
+            <div className="flex flex-col px-3 pb-3 pt-3 md:px-6 md:pb-6">
               <div className="mb-2 flex items-end justify-between gap-2 shrink-0">
                 <div>
                   <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">
@@ -1710,7 +1709,7 @@ export default function MyanmarTypingGame() {
               {/* ================= TARGET TEXT ================= */}
               <div
                 onClick={() => inputRef.current?.focus()}
-                className="rounded-xl border-2 border-slate-800 bg-slate-950 px-3 py-3 sm:px-4 sm:py-5 cursor-text flex-1 overflow-y-auto custom-scrollbar flex items-center justify-center min-h-[80px]"
+                className="custom-scrollbar flex min-h-[96px] max-h-[40vh] cursor-text items-center justify-center overflow-y-auto rounded-xl border-2 border-slate-800 bg-slate-950 px-3 py-3 sm:px-4 sm:py-5"
               >
                 <div className="myanmar-text text-center text-lg sm:text-xl md:text-2xl leading-relaxed text-slate-400">
                   {targetText}
@@ -1848,7 +1847,7 @@ export default function MyanmarTypingGame() {
           </section>
 
           {/* Footer */}
-          <footer className="py-2 text-center mt-1 shrink-0">
+          <footer className="py-2 text-center shrink-0">
             <p className="text-[9px] sm:text-[10px] text-slate-700">
               Myanmar Unicode Typing Practice
             </p>

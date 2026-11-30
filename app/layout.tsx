@@ -21,9 +21,9 @@ const themeScript = `
 `;
 
 export const metadata: Metadata = {
-  title: "Neon Game Hub by AungPyaeSoneUCS",
-  applicationName: "Neon Game Hub",
-  description: "A collection of neon-themed browser games by AungPyaeSoneUCS, built with Next.js.",
+  title: "Game Hub by AungPyaeSoneUCS",
+  applicationName: "Game Hub",
+  description: "A collection of browser games by AungPyaeSoneUCS, built with Next.js.",
   authors: [{ name: "AungPyaeSoneUCS", url: "https://github.com/AungPyaeSoneUCS" }],
   creator: "AungPyaeSoneUCS",
   publisher: "AungPyaeSoneUCS",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Neon Game Hub",
+    title: "Game Hub",
     statusBarStyle: "black-translucent",
   },
   formatDetection: {

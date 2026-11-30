@@ -86,8 +86,8 @@ export default function SlidingTilePuzzle() {
   if (!isReady) return null;
 
   return (
-    <div className="flex flex-col items-center justify-center h-[100dvh] w-full bg-slate-950 font-mono p-2 sm:p-4 select-none touch-manipulation overflow-hidden">
-      <div className="w-full flex flex-col items-center max-w-[500px] h-full justify-center">
+    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 p-2 pt-16 font-mono select-none touch-manipulation sm:p-4 sm:pt-20">
+      <div className="my-auto flex w-full max-w-[500px] flex-col items-center">
         
         {/* Back to Menu Navigation */}
         <div className="w-full mb-2 sm:mb-4 shrink-0 px-2">
@@ -110,7 +110,7 @@ export default function SlidingTilePuzzle() {
         {/* Header */}
         <div className="w-full flex justify-between items-end mb-2 sm:mb-4 px-2 shrink-0">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]">
-            NEON SLIDER
+            SLIDING PUZZLE
           </h1>
         </div>
 
@@ -126,8 +126,8 @@ export default function SlidingTilePuzzle() {
           </div>
         </div>
 
-        {/* Game Board Container - Strict scaling to fit 100dvh gracefully */}
-        <div className="relative w-full aspect-square max-w-[min(100%,50vh)] sm:max-w-[400px] mx-auto rounded-2xl shadow-[0_0_40px_rgba(99,102,241,0.15)] ring-4 ring-slate-800 bg-slate-900 p-2 sm:p-4 overflow-hidden shrink-0">
+        {/* Game Board Container - Scales to the viewport and stays scrollable on short screens */}
+        <div className="relative mx-auto aspect-square w-full max-w-[min(100%,50vh)] shrink-0 overflow-hidden rounded-2xl bg-slate-900 p-2 shadow-[0_0_40px_rgba(99,102,241,0.15)] ring-4 ring-slate-800 sm:max-w-[400px] sm:p-4">
           
           <div 
             className="w-full h-full grid gap-2 sm:gap-3" 

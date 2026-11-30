@@ -1,6 +1,6 @@
-# Neon Game Hub
+# Game Hub
 
-A Next.js App Router project containing a menu of neon-themed browser games and utility pages.
+A Next.js App Router project containing a menu of browser games and utility pages.
 
 **Owner:** [AungPyaeSoneUCS](https://github.com/AungPyaeSoneUCS)
 
@@ -23,17 +23,17 @@ The root route (`/`) redirects to the game menu.
 | `/game/DeadlineDesk` | Deadline Desk — Newsroom Rush |
 | `/game/KiteFestival` | Kite Festival — Paper Winds |
 | `/game/EndlessRunner` | Endless Runner |
-| `/game/Game2048` | Neon 2048 |
+| `/game/Game2048` | 2048 |
 | `/game/SimonSays` | Simon Says |
 | `/game/FullStackFlash` | Full-Stack Flash |
 | `/game/GuessPuzzle` | Life Hacker |
-| `/game/MemoryMatch` | Neon Match |
+| `/game/MemoryMatch` | Memory Match |
 | `/game/MyanmarTyping` | Myanmar Typing |
-| `/game/NeonBreakout` | Neon Breakout |
-| `/game/NeonOutpost` | Neon Outpost |
-| `/game/NeonPong` | Neon Pong |
-| `/game/NeonSnake` | Neon Snake |
-| `/game/NeonTicTacToe` | Neon Tic-Tac-Toe |
+| `/game/NeonBreakout` | Breakout |
+| `/game/NeonOutpost` | Outpost |
+| `/game/NeonPong` | Pong |
+| `/game/NeonSnake` | Snake |
+| `/game/NeonTicTacToe` | Tic-Tac-Toe |
 | `/game/SlidingTilePuzzle` | Sliding Puzzle |
 | `/game/SysBreach` | Sys Breach |
 | `/game/AIChat` | Game AI Bot (asks/answers questions about every game) |
@@ -41,14 +41,14 @@ The root route (`/`) redirects to the game menu.
 
 ## Top controls, day / night mode, and How to play
 
-Every page has a fixed top-right control cluster with the day/night toggle. The choice is saved in `localStorage` and applied before first paint. The Kite Festival and Endless Runner canvases follow the active palette; the other games keep their neon arena artwork.
+Every page has a fixed top-right control cluster with the day/night toggle. The choice is saved in `localStorage` and applied before first paint. Every game also shows a **Back to game menu** button in that cluster, in addition to its in-page arcade link. The Kite Festival and Endless Runner canvases follow the active palette; the other games keep their arcade artwork.
 
 On every `/game*` page (including the game menu, AI Bot, and QR Generator), the cluster also has a separate **How to play** button beside the theme toggle. It opens a responsive, route-specific guide with the objective, controls, and tips. It closes with **Got it**, the X button, Esc, or an outside click; pressing `?` also opens it. Opening the guide pauses an active Endless Runner, Kite Festival, or Deadline Desk session and resumes it on close.
 
 Settings are split into their own buttons instead of being buried on start screens:
 
 - **Customize** (Endless Runner only): six runner colors with a live preview, saved in `localStorage`.
-- **Difficulty** (Endless Runner and Neon Snake): Easy / Normal / Hard. Endless Runner scales starting speed, spawns, and acceleration by 0.8× / 1.0× / 1.5×.
+- **Difficulty** (Endless Runner and Snake): Easy / Normal / Hard. Endless Runner scales starting speed, spawns, and acceleration by 0.8× / 1.0× / 1.5×.
 
 Endless Runner keeps its high score in `localStorage`. Kite Festival fills the available screen and supports fullscreen via the HUD button or the `F` key.
 

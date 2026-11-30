@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleHelp, Gauge, Palette, X } from "lucide-react";
+import { ArrowLeft, CircleHelp, Gauge, Palette, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { RUNNER_COLOR_OPTIONS, useGameSettings } from "./GameSettingsProvider";
 import { getGuide } from "@/lib/game-guides";
@@ -106,6 +107,16 @@ export default function GameTopControls() {
   return (
     <>
       <div className="pointer-events-none fixed right-3 top-3 z-[9998] flex items-center gap-1.5 sm:right-5 sm:top-5 sm:gap-2">
+        {isGamePage && pathname !== "/game" && (
+          <Link
+            href="/game"
+            aria-label="Back to game menu"
+            title="Back to game menu"
+            className={`pointer-events-auto inline-flex h-10 w-10 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/85 text-slate-200 shadow-lg shadow-black/20 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-cyan-400/70 hover:text-cyan-300 active:translate-y-0 ${FOCUS_RING}`}
+          >
+            <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+          </Link>
+        )}
         {showCustomize &&
           controlButton(
             "Customize runner",

@@ -840,13 +840,13 @@ export default function EndlessRunner() {
   const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
 
   return (
-    <main className="relative flex min-h-[100dvh] w-full select-none flex-col items-center overflow-hidden bg-slate-950 px-2 py-3 font-mono text-slate-100 sm:px-4 sm:py-4">
+    <main className="relative flex min-h-[100dvh] w-full select-none flex-col items-center overflow-x-hidden bg-slate-950 px-2 pb-4 pt-16 font-mono text-slate-100 sm:px-4 sm:pb-5 sm:pt-20">
       <div className="flex w-full max-w-6xl flex-1 flex-col justify-center gap-3">
         {/* Header & Controls */}
-        <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2 pr-40 sm:pr-44">
+        <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div>
             <h1 className="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-2xl font-black uppercase tracking-widest text-transparent drop-shadow-[0_0_15px_rgba(16,185,129,0.5)] sm:text-3xl md:text-4xl">
-              Neon Runner
+              Endless Runner
             </h1>
             <p className="mt-0.5 hidden text-[10px] uppercase tracking-[0.28em] text-slate-500 sm:block">
               {difficulty} mode · {theme === "light" ? "day" : "night"}
@@ -924,7 +924,7 @@ export default function EndlessRunner() {
             <div className="absolute inset-0 z-10 flex items-center justify-center overflow-y-auto bg-slate-900/80 p-3 backdrop-blur-sm sm:p-5">
               <div className="my-auto w-full max-w-md rounded-3xl border border-emerald-500/30 bg-slate-950/95 p-5 text-center shadow-2xl sm:p-7">
                 <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-emerald-400">Endless arcade</p>
-                <h2 className="mt-1 text-2xl font-black uppercase tracking-widest text-slate-100 sm:text-3xl">Neon Runner</h2>
+                <h2 className="mt-1 text-2xl font-black uppercase tracking-widest text-slate-100 sm:text-3xl">Endless Runner</h2>
 
                 <p className="mt-3 text-sm text-slate-300">
                   Press <strong className="text-emerald-400">SPACE</strong> or <strong className="text-emerald-400">TAP</strong> to jump.

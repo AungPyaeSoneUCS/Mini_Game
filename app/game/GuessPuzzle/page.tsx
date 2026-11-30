@@ -354,8 +354,8 @@ export default function DailyLifeHacker() {
   if (!isClient) return null;
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-950 font-mono p-4 select-none">
-      <div className="w-full flex flex-col items-center max-w-[500px]">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-slate-950 px-4 pb-10 pt-16 font-mono select-none sm:pt-20">
+      <div className="my-auto flex w-full max-w-[500px] flex-col items-center">
         
         {/* Back to Menu Navigation (Reference to main menu as seen in image_bcf36e.png) */}
         <div className="w-full mb-6">
@@ -376,8 +376,8 @@ export default function DailyLifeHacker() {
         </div>
 
         {/* Terminal Header */}
-        <div className="w-full flex justify-between items-end mb-4 px-2">
-          <div>
+        <div className="mb-4 flex w-full flex-wrap items-end justify-between gap-3 px-2">
+          <div className="min-w-0">
             <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">
               LIFE_HACKER v4.0
             </h1>

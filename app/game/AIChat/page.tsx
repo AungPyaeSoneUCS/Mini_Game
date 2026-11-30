@@ -73,7 +73,7 @@ const GAMES: GameInfo[] = [
     path: "/game/EndlessRunner",
     category: "Action",
     description:
-      "A fast side-scrolling runner: jump over obstacles on a neon grid as the speed keeps climbing.",
+      "A fast side-scrolling runner: jump over obstacles on a scrolling grid as the speed keeps climbing.",
     howToPlay:
       "Press Space or the Up arrow to jump, and press again for a double jump. Hold Space/Up together with the Right arrow to air-walk over wide gaps while your short fuel meter lasts. The further you run, the faster obstacles arrive.",
     tip: "Tap jump early and keep the double jump as a safety net — air-walk fuel refills when you land, so save it for the widest gaps.",
@@ -91,7 +91,7 @@ const GAMES: GameInfo[] = [
   },
   {
     id: "game-2048",
-    name: "Neon 2048",
+    name: "2048",
     path: "/game/Game2048",
     category: "Puzzle",
     description:
@@ -102,7 +102,7 @@ const GAMES: GameInfo[] = [
     keywords: [
       "2048",
       "game 2048",
-      "neon 2048",
+      "2048 game",
       "merge tiles",
       "merge game",
       "number merge",
@@ -173,7 +173,7 @@ const GAMES: GameInfo[] = [
   },
   {
     id: "memory-match",
-    name: "Neon Match",
+    name: "Memory Match",
     path: "/game/MemoryMatch",
     category: "Memory",
     description:
@@ -183,7 +183,7 @@ const GAMES: GameInfo[] = [
     tip: "Remember each card's exact grid position, not just its icon — that is what cuts out repeat turns.",
     keywords: [
       "memory match",
-      "neon match",
+      "matching game",
       "memory",
       "match cards",
       "card flip",
@@ -216,7 +216,7 @@ const GAMES: GameInfo[] = [
   },
   {
     id: "neon-breakout",
-    name: "Neon Breakout",
+    name: "Breakout",
     path: "/game/NeonBreakout",
     category: "Action",
     description:
@@ -226,7 +226,7 @@ const GAMES: GameInfo[] = [
     tip: "Strike the ball with the edge of the paddle to change its angle — that is how you steer it into untouched brick clusters.",
     keywords: [
       "breakout",
-      "neon breakout",
+      "breakout game",
       "brick breaker",
       "bricks",
       "paddle ball",
@@ -235,7 +235,7 @@ const GAMES: GameInfo[] = [
   },
   {
     id: "neon-outpost",
-    name: "Neon Outpost",
+    name: "Outpost",
     path: "/game/NeonOutpost",
     category: "Strategy",
     description:
@@ -244,7 +244,7 @@ const GAMES: GameInfo[] = [
       "Each turn choose one action: Gather Metal, Recharge Core, Build Defense, Repair Base, or Build Ship. Every action advances the clock and aliens raid every fifth turn. Build the escape ship with 100 metal and 50 power to win.",
     tip: "Recharge when power runs low, then build defenses before turn five — the first raid hits hard with an empty perimeter.",
     keywords: [
-      "neon outpost",
+      "outpost game",
       "outpost",
       "base building",
       "base builder",
@@ -255,7 +255,7 @@ const GAMES: GameInfo[] = [
   },
   {
     id: "neon-pong",
-    name: "Neon Pong",
+    name: "Pong",
     path: "/game/NeonPong",
     category: "Action",
     description:
@@ -265,7 +265,7 @@ const GAMES: GameInfo[] = [
     tip: "Aim returns at the corners and vary where the ball hits your paddle — the AI tracks the ball, so sharp angles buy you points.",
     keywords: [
       "pong",
-      "neon pong",
+      "pong game",
       "retro pong",
       "paddle duel",
       "vs computer",
@@ -273,7 +273,7 @@ const GAMES: GameInfo[] = [
   },
   {
     id: "neon-snake",
-    name: "Neon Snake",
+    name: "Snake",
     path: "/game/NeonSnake",
     category: "Action",
     description:
@@ -283,7 +283,7 @@ const GAMES: GameInfo[] = [
     tip: "Queue your next turn early and keep a two-square buffer around your own tail — most deaths come from turning into yourself.",
     keywords: [
       "snake",
-      "neon snake",
+      "classic snake",
       "snake game",
       "grid snake",
       "စနိတ်း",
@@ -291,7 +291,7 @@ const GAMES: GameInfo[] = [
   },
   {
     id: "neon-ttt",
-    name: "Neon TicTacToe",
+    name: "Tic-Tac-Toe",
     path: "/game/NeonTicTacToe",
     category: "Strategy",
     description:
@@ -359,7 +359,7 @@ const GAMES: GameInfo[] = [
     description:
       "This chat assistant — it answers questions about every game and tool on the site.",
     howToPlay:
-      "Type a question such as “How to play Neon Snake?” or “Recommend a puzzle game”, or use the quick prompts and browse list above. The bot runs entirely in your browser with no network calls.",
+      "Type a question such as “How to play Snake?” or “Recommend a puzzle game”, or use the quick prompts and browse list above. The bot runs entirely in your browser with no network calls.",
     tip: "Ask in plain English or with the Burmese keyword examples shown in the prompt chips — both are understood.",
     keywords: [
       "game ai bot",
@@ -441,7 +441,7 @@ const CATEGORY_HINTS: Record<GameCategory, string[]> = {
 const QUICK_PROMPTS = [
   "Which games are available?",
   "How to play Deadline Desk?",
-  "How to play Neon Snake?",
+  "How to play Snake?",
   "Recommend a puzzle game",
   "Give me a tip for 2048",
   "What is Kite Festival?",
@@ -514,18 +514,19 @@ function respondList(): BotReply {
   ];
   const lines = order
     .map((category) => {
-      const names = GAMES.filter((game) => game.category === category).map(
-        (game) => game.name,
-      );
+      const names = GAMES.filter((game) => game.category === category)
+        .map((game) => game.name)
+        .sort((left, right) => left.localeCompare(right));
       return names.length > 0 ? `${category.toUpperCase()} — ${names.join(", ")}` : "";
     })
     .filter((line) => line.length > 0);
+  const sortedGames = [...GAMES].sort((left, right) => left.name.localeCompare(right.name));
 
   return {
     text: `I know ${GAMES.length} games and tools on this site:\n\n${lines.join(
       "\n",
     )}\n\nTap a link below to jump straight in, or ask me how any of them play.`,
-    links: GAMES.map((game) => toLink(game)),
+    links: sortedGames.map((game) => toLink(game)),
   };
 }
 
@@ -539,11 +540,11 @@ function respondInfo(game: GameInfo): BotReply {
 function respondHowTo(game: GameInfo | null): BotReply {
   if (game === null) {
     return {
-      text: "Which game's controls do you want? Tell me the name — for example “How to play Neon Snake?” — or pick one below.",
+      text: "Which game's controls do you want? Tell me the name — for example “How to play Snake?” — or pick one below.",
       links: [
-        toLink(findGame("neon-snake"), "Neon Snake"),
+        toLink(findGame("neon-snake"), "Snake"),
         toLink(findGame("kite-festival"), "Kite Festival"),
-        toLink(findGame("game-2048"), "Neon 2048"),
+        toLink(findGame("game-2048"), "2048"),
       ],
     };
   }
@@ -558,8 +559,8 @@ function respondTip(game: GameInfo | null): BotReply {
     return {
       text: "Which game's tip do you want? Try “Give me a tip for 2048” or “Tip for Kite Festival”.",
       links: [
-        toLink(findGame("game-2048"), "Neon 2048"),
-        toLink(findGame("neon-snake"), "Neon Snake"),
+        toLink(findGame("game-2048"), "2048"),
+        toLink(findGame("neon-snake"), "Snake"),
       ],
     };
   }
@@ -599,10 +600,10 @@ function respondRecommend(query: string, ranked: RankedGame[]): BotReply {
 
 function respondAiOpponent(): BotReply {
   return {
-    text: "Looking for an AI opponent?\n\n• Neon TicTacToe — choose Player vs AI and face a smart opponent that wins, blocks, and takes the center.\n• Neon Pong — rally against a paddle AI that tracks the ball; first to five points wins.\n\nBoth run entirely in your browser.",
+    text: "Looking for an AI opponent?\n\n• Tic-Tac-Toe — choose Player vs AI and face a smart opponent that wins, blocks, and takes the center.\n• Pong — rally against a paddle AI that tracks the ball; first to five points wins.\n\nBoth run entirely in your browser.",
     links: [
-      toLink(findGame("neon-ttt"), "Play Neon TicTacToe"),
-      toLink(findGame("neon-pong"), "Play Neon Pong"),
+      toLink(findGame("neon-ttt"), "Play Tic-Tac-Toe"),
+      toLink(findGame("neon-pong"), "Play Pong"),
     ],
   };
 }
@@ -616,7 +617,7 @@ function respondIntro(): BotReply {
 
 function respondFallback(): BotReply {
   return {
-    text: "I'm the Game AI Bot, so I'm best at questions about this site's games rather than general topics.\n\nTry asking:\n• Which games are available?\n• How to play Neon Snake?\n• Recommend a puzzle game\n• What is Kite Festival?\n\nBurmese keyword examples are in the prompt chips below — those work too.",
+    text: "I'm the Game AI Bot, so I'm best at questions about this site's games rather than general topics.\n\nTry asking:\n• Which games are available?\n• How to play Snake?\n• Recommend a puzzle game\n• What is Kite Festival?\n\nBurmese keyword examples are in the prompt chips below — those work too.",
     links: [{ label: "Browse the arcade", path: "/game" }],
   };
 }
@@ -828,7 +829,7 @@ export default function AIChatPage() {
         <div className="absolute -bottom-40 -right-32 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-3xl" />
       </div>
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-4xl flex-col gap-3 p-2 sm:gap-4 sm:p-4">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-4xl flex-col gap-3 p-2 pt-16 sm:gap-4 sm:p-4 sm:pt-20">
         {/* Header */}
         <header className="shrink-0 rounded-2xl border border-slate-800 bg-slate-900/70 p-3 shadow-lg backdrop-blur-md sm:p-4">
           <div className="flex items-center justify-between gap-3">

@@ -365,8 +365,8 @@ export default function NeonPong() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-[100dvh] w-full bg-slate-950 font-sans p-2 sm:p-4 touch-none select-none overflow-hidden">
-      <div className="w-full flex flex-col items-center max-w-[600px] h-full justify-center">
+    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 p-2 pt-16 font-sans select-none sm:p-4 sm:pt-20">
+      <div className="my-auto flex w-full max-w-[600px] flex-col items-center">
         
         {/* Back to Menu Navigation */}
         <div className="w-full mb-2 sm:mb-4 px-2 shrink-0 max-w-[400px]">
@@ -388,9 +388,9 @@ export default function NeonPong() {
 
         {/* Header */}
         <div className="mb-2 sm:mb-4 flex flex-col items-center w-full max-w-[400px] shrink-0">
-          <div className="w-full flex justify-between items-end pl-2 pr-40 sm:pr-44">
+          <div className="flex w-full items-end justify-between gap-3 pl-2">
             <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]">
-              Neon Pong
+              Pong
             </h1>
 
             {/* Full Screen Toggle Button */}

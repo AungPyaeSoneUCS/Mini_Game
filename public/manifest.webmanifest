@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Neon Game Hub by AungPyaeSoneUCS",
-  "short_name": "Neon Hub",
-  "description": "A collection of neon-themed browser games by AungPyaeSoneUCS.",
+  "name": "Game Hub by AungPyaeSoneUCS",
+  "short_name": "Game Hub",
+  "description": "A collection of browser games by AungPyaeSoneUCS.",
   "start_url": "/game",
   "scope": "/",
   "display": "standalone",

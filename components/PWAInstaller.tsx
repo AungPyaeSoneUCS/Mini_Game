@@ -85,7 +85,7 @@ export default function PWAInstaller() {
 
   if (dismissed || (!installEvent && !isIos)) return null;
 
-  const label = isIos ? "Show install instructions" : "Install Neon Hub";
+  const label = isIos ? "Show install instructions" : "Install Game Hub";
 
   return (
     <div className="pointer-events-none fixed bottom-4 left-4 z-[70] flex flex-col items-start sm:bottom-6 sm:left-6">

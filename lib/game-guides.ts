@@ -31,7 +31,7 @@ const GUIDES: Record<string, GameGuide> = {
       { label: "Ask", detail: "Type a question and press Enter or the send button." },
       { label: "Quick prompts", detail: "Tap one of the suggested questions to get started fast." },
     ],
-    tips: ["Try “How to play Neon Snake?” or “Recommend a puzzle game.”"],
+    tips: ["Try “How to play Snake?” or “Recommend a puzzle game.”"],
   },
   "/game/DeadlineDesk": {
     title: "Deadline Desk",
@@ -52,7 +52,7 @@ const GUIDES: Record<string, GameGuide> = {
     ],
   },
   "/game/EndlessRunner": {
-    title: "Neon Runner",
+    title: "Endless Runner",
     tagline: "Endless arcade sprint",
     objective: "Dodge obstacles, survive as long as possible, and beat your high score. Each cleared obstacle earns 10 points.",
     controls: [
@@ -131,7 +131,7 @@ const GUIDES: Record<string, GameGuide> = {
     tips: ["Accuracy matters as much as raw speed — watch the live accuracy stat."],
   },
   "/game/NeonBreakout": {
-    title: "Neon Breakout",
+    title: "Breakout",
     tagline: "Clear the wall",
     objective: "Bounce the ball with your paddle and break every block without letting the ball fall.",
     controls: [
@@ -141,7 +141,7 @@ const GUIDES: Record<string, GameGuide> = {
     tips: ["Hit the ball near the paddle edge to change its angle."],
   },
   "/game/NeonOutpost": {
-    title: "Neon Outpost",
+    title: "Outpost",
     tagline: "Survive and escape",
     objective: "Survive raids every 5 turns and build an escape ship with 100 metal and 50 power.",
     controls: [
@@ -151,7 +151,7 @@ const GUIDES: Record<string, GameGuide> = {
     tips: ["Keep the core charged, or a raid will end the run."],
   },
   "/game/NeonPong": {
-    title: "Neon Pong",
+    title: "Pong",
     tagline: "First to five",
     objective: "Bounce the ball past your opponent and be the first to score 5 points.",
     controls: [
@@ -161,7 +161,7 @@ const GUIDES: Record<string, GameGuide> = {
     tips: ["Watch the ball's angle early so you can position the paddle in time."],
   },
   "/game/NeonSnake": {
-    title: "Neon Snake",
+    title: "Snake",
     tagline: "Grow and survive",
     objective: "Eat food to grow and score points. Avoid the walls and your own tail.",
     controls: [
@@ -175,7 +175,7 @@ const GUIDES: Record<string, GameGuide> = {
     ],
   },
   "/game/NeonTicTacToe": {
-    title: "Neon Tic-Tac-Toe",
+    title: "Tic-Tac-Toe",
     tagline: "Three in a row",
     objective: "Get three of your marks in a row before your opponent does.",
     controls: [
@@ -228,7 +228,7 @@ const GUIDES: Record<string, GameGuide> = {
 };
 
 const FALLBACK: GameGuide = {
-  title: "Neon Game Hub",
+  title: "Game Hub",
   tagline: "Pick your next obsession",
   objective: "Explore the arcade and open any game from the menu.",
   controls: [{ label: "Play", detail: "Click or tap a game card in the arcade menu." }],

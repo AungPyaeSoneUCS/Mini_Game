@@ -166,9 +166,8 @@ export default function NeonMemoryMatch() {
         .rotate-y-180 { transform: rotateY(180deg); }
       `}} />
 
-      {/* 100dvh and overflow-hidden prevent the desktop scrolling issue entirely */}
-      <div className="flex flex-col items-center justify-center h-[100dvh] w-full bg-slate-950 font-mono p-2 sm:p-4 select-none touch-manipulation overflow-hidden">
-        <div className="w-full flex flex-col items-center max-w-[600px] h-full justify-center">
+      <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 p-2 pt-16 font-mono select-none touch-manipulation sm:p-4 sm:pt-20">
+        <div className="my-auto flex w-full max-w-[600px] flex-col items-center">
           
           {/* Back to Menu Navigation */}
           <div className="w-full mb-2 sm:mb-4 shrink-0 px-2">
@@ -191,7 +190,7 @@ export default function NeonMemoryMatch() {
           {/* Header */}
           <div className="w-full flex justify-between items-end mb-2 sm:mb-4 px-2 shrink-0">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(167,139,250,0.5)]">
-              NEON MATCH
+              MEMORY MATCH
             </h1>
           </div>
 
@@ -211,8 +210,8 @@ export default function NeonMemoryMatch() {
             </div>
           </div>
 
-          {/* Game Board Container - Shrinks to fit within 60% of viewport height to stay on screen natively */}
-          <div className="relative w-full aspect-square max-w-[min(100%,60vh)] sm:max-w-[min(600px,60vh)] rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(139,92,246,0.15)] ring-4 ring-slate-800 bg-slate-900 p-2 sm:p-4 lg:p-5 shrink-0">
+          {/* Game Board Container - Shrinks to fit the viewport, while the page stays scrollable on short screens */}
+          <div className="relative aspect-square w-full max-w-[min(100%,60vh)] shrink-0 overflow-hidden rounded-2xl bg-slate-900 p-2 shadow-[0_0_40px_rgba(139,92,246,0.15)] ring-4 ring-slate-800 sm:max-w-[min(600px,60vh)] sm:p-4 lg:p-5">
             
             {/* 4x4 Grid */}
             <div className="grid grid-cols-4 grid-rows-4 gap-2 sm:gap-3 w-full h-full">
@@ -227,7 +226,7 @@ export default function NeonMemoryMatch() {
                       card.isFlipped || card.isMatched ? "rotate-y-180" : ""
                     }`}
                   >
-                    {/* FRONT OF CARD (The Neon Back Design) */}
+                    {/* FRONT OF CARD (Card Back Design) */}
                     <div className="absolute inset-0 backface-hidden bg-slate-800 border-2 border-violet-500/50 rounded-lg sm:rounded-xl flex items-center justify-center shadow-[inset_0_0_15px_rgba(139,92,246,0.2)] group-hover:border-violet-400 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.4)] transition-all">
                       {/* Circuit/Logo Pattern */}
                       <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 sm:border-4 border-violet-500/30 flex items-center justify-center">

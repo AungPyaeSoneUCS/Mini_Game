@@ -69,7 +69,7 @@ const GAMES: GameEntry[] = [
     id: "endless-runner",
     name: "Endless Runner",
     path: "/game/EndlessRunner",
-    description: "Jump, double-jump and air-walk across an accelerating neon grid.",
+    description: "Jump, double-jump and air-walk across an accelerating obstacle grid.",
     category: "Action",
     icon: Activity,
     gradient: "from-emerald-400 to-cyan-400",
@@ -77,7 +77,7 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "game-2048",
-    name: "Neon 2048",
+    name: "2048",
     path: "/game/Game2048",
     description: "Merge numbered tiles with swipes or arrow keys until 2048 glows.",
     category: "Puzzle",
@@ -117,7 +117,7 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "memory-match",
-    name: "Neon Match",
+    name: "Memory Match",
     path: "/game/MemoryMatch",
     description: "Flip glowing cards and synchronize every matching data module.",
     category: "Memory",
@@ -137,7 +137,7 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "neon-breakout",
-    name: "Neon Breakout",
+    name: "Breakout",
     path: "/game/NeonBreakout",
     description: "Shatter firewall bricks with a bright ball and careful angles.",
     category: "Action",
@@ -147,7 +147,7 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "neon-outpost",
-    name: "Neon Outpost",
+    name: "Outpost",
     path: "/game/NeonOutpost",
     description: "Gather, defend and survive the swarm in this turn-based base builder.",
     category: "Strategy",
@@ -157,9 +157,9 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "neon-pong",
-    name: "Neon Pong",
+    name: "Pong",
     path: "/game/NeonPong",
-    description: "The retro classic, rebuilt for the modern neon arcade.",
+    description: "The retro classic, rebuilt for the modern arcade.",
     category: "Action",
     icon: Circle,
     gradient: "from-fuchsia-400 to-pink-500",
@@ -167,7 +167,7 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "neon-snake",
-    name: "Neon Snake",
+    name: "Snake",
     path: "/game/NeonSnake",
     description: "Classic snake mechanics with cyberpunk visuals and rising speed.",
     category: "Action",
@@ -177,7 +177,7 @@ const GAMES: GameEntry[] = [
   },
   {
     id: "neon-tic-tac-toe",
-    name: "Neon Tic-Tac-Toe",
+    name: "Tic-Tac-Toe",
     path: "/game/NeonTicTacToe",
     description: "Outsmart a clever opponent or challenge a friend on a glowing grid.",
     category: "Strategy",
@@ -248,7 +248,7 @@ export default function GameMenu() {
         game.description.toLowerCase().includes(term) ||
         game.category.toLowerCase().includes(term);
       return matchesCategory && matchesTerm;
-    });
+    }).sort((left, right) => left.name.localeCompare(right.name));
   }, [query, category]);
 
   return (

@@ -149,8 +149,8 @@ export default function NeonTicTacToe() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-[100dvh] w-full bg-slate-950 font-mono p-2 sm:p-4 select-none touch-manipulation overflow-hidden">
-      <div className="w-full flex flex-col items-center max-w-[500px] h-full justify-center">
+    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 p-2 pt-16 font-mono select-none touch-manipulation sm:p-4 sm:pt-20">
+      <div className="my-auto flex w-full max-w-[500px] flex-col items-center">
         
         {/* Back to Menu Navigation */}
         <div className="w-full mb-4 sm:mb-6 shrink-0 px-2">
@@ -173,7 +173,7 @@ export default function NeonTicTacToe() {
         {/* Header */}
         <div className="w-full flex justify-between items-end mb-4 sm:mb-6 px-2 shrink-0">
           <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-500 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
-            Neon TTT
+            TIC-TAC-TOE
           </h1>
         </div>
 
@@ -205,8 +205,8 @@ export default function NeonTicTacToe() {
           </div>
         )}
 
-        {/* Game Board Container - Shrinks to fit within 60% of viewport height to stay on screen natively */}
-        <div className="relative w-full aspect-square max-w-[min(100%,60vh)] sm:max-w-[450px] rounded-xl shadow-[0_0_40px_rgba(30,41,59,0.5)] ring-4 ring-slate-800 bg-slate-800 p-2 sm:p-3 overflow-hidden shrink-0">
+        {/* Game Board Container - Shrinks to fit the viewport, while the page stays scrollable on short screens */}
+        <div className="relative aspect-square w-full max-w-[min(100%,60vh)] shrink-0 overflow-hidden rounded-xl bg-slate-800 p-2 shadow-[0_0_40px_rgba(30,41,59,0.5)] ring-4 ring-slate-800 sm:max-w-[450px] sm:p-3">
           
           <div className="w-full h-full grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3 bg-slate-800">
             {board.map((cell, index) => (

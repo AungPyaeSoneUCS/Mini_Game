@@ -233,7 +233,7 @@ export default function Game2048() {
   };
 
   return (
-    <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 p-3 font-mono select-none sm:p-6">
+    <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 px-3 pb-6 pt-20 font-mono select-none sm:px-6 sm:pb-6 sm:pt-24">
       <div className="pointer-events-none absolute inset-0 z-0">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-20 animate-[pulse_4s_ease-in-out_infinite]" />
       </div>
@@ -253,7 +253,7 @@ export default function Game2048() {
         <div className="space-y-4 rounded-3xl border border-amber-500/10 bg-slate-900/70 p-4 shadow-[0_0_45px_rgba(251,191,36,0.06)] backdrop-blur-md sm:space-y-5 sm:p-7">
           <div className="text-center">
             <h1 className="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 bg-clip-text text-3xl font-black uppercase tracking-widest text-transparent drop-shadow-[0_0_12px_rgba(251,191,36,0.35)] sm:text-5xl">
-              Neon 2048
+              2048
             </h1>
             <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.25em] text-slate-500 sm:text-xs">
               Merge tiles · Reach 2048 · Survive the grid

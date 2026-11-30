@@ -38,7 +38,7 @@ const initialState: GameState = {
   metal: 0,
   defenses: 0,
   gameStatus: "playing",
-  log: ["SYSTEM BOOT... WELCOME TO NEON OUTPOST.", "OBJECTIVE: SURVIVE AND BUILD ESCAPE SHIP."],
+  log: ["SYSTEM BOOT... WELCOME TO OUTPOST.", "OBJECTIVE: SURVIVE AND BUILD ESCAPE SHIP."],
 };
 
 // --- Game Logic Reducer ---
@@ -136,11 +136,11 @@ export default function NeonOutpost() {
   const turnsUntilRaid = RAID_INTERVAL - (state.turn % RAID_INTERVAL);
 
   return (
-    <div className="flex flex-col h-[100dvh] w-full bg-zinc-950 font-mono text-zinc-300 p-2 sm:p-4 overflow-hidden select-none">
-      <div className="w-full max-w-7xl mx-auto flex flex-col h-full">
+    <div className="flex min-h-[100dvh] w-full flex-col bg-zinc-950 p-2 pt-16 font-mono text-zinc-300 select-none sm:p-4 sm:pt-20">
+      <div className="mx-auto flex w-full max-w-7xl flex-col">
         
         {/* Navigation - Top Bar */}
-        <div className="w-full shrink-0 pb-2 sm:pb-4 flex justify-between items-center">
+        <div className="flex w-full shrink-0 items-center justify-between gap-3 pb-2 sm:pb-4">
           <Link
             href="/game"
             className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#00ffff] hover:text-[#ff00ff] transition-colors group drop-shadow-[0_0_5px_#00ffff]"
@@ -166,15 +166,15 @@ export default function NeonOutpost() {
         </div>
 
         {/* Main Content Split Area */}
-        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 flex-1 min-h-0">
+        <div className="flex flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
           
           {/* ================= LEFT COLUMN: Controls & Status ================= */}
-          <div className="flex flex-col lg:w-2/3 h-full overflow-y-auto custom-scrollbar pr-1 lg:pr-2 pb-2">
+          <div className="custom-scrollbar flex flex-col pb-2 pr-1 lg:w-2/3 lg:pr-2">
             
             {/* Header */}
             <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b-2 border-[#ff00ff]/50 pb-3 mb-4 shrink-0">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#00ffff] to-[#ff00ff] tracking-widest drop-shadow-[0_0_10px_#ff00ff] uppercase mb-2 sm:mb-0">
-                Neon Outpost
+                Outpost
               </h1>
               <div className="flex flex-col items-start sm:items-end">
                 <span className="text-lg sm:text-xl text-[#39ff14] font-bold drop-shadow-[0_0_5px_#39ff14]">
@@ -270,7 +270,7 @@ export default function NeonOutpost() {
           </div>
 
           {/* ================= RIGHT COLUMN: Game Log Terminal ================= */}
-          <div className="flex flex-col lg:w-1/3 h-[30vh] lg:h-full bg-black border border-zinc-800 rounded-lg p-3 sm:p-4 relative shadow-[inset_0_0_20px_rgba(0,0,0,1)] shrink-0 lg:shrink">
+          <div className="relative flex h-[30vh] shrink-0 flex-col rounded-lg border border-zinc-800 bg-black p-3 shadow-[inset_0_0_20px_rgba(0,0,0,1)] sm:p-4 lg:h-auto lg:min-h-[280px] lg:w-1/3 lg:shrink">
             <div className="absolute top-0 left-0 w-full h-full bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,3px_100%] z-10 pointer-events-none opacity-50 rounded-lg" />
             <h2 className="text-[#00ffff] border-b border-zinc-800 pb-2 mb-2 shrink-0 z-20 font-bold uppercase tracking-widest text-[9px] sm:text-[10px] flex justify-between items-center">
               <span>Terminal Output</span>

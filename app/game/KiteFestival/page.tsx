@@ -1301,7 +1301,7 @@ export default function KiteFestivalPage() {
 
   return (
     <main
-      className={`relative h-[100dvh] overflow-hidden px-4 py-4 sm:px-6 sm:py-5 ${isLightTheme ? "text-[#4a2438]" : "text-[#fff0df]"}`}
+      className={`relative min-h-[100dvh] overflow-x-hidden px-4 pb-4 pt-16 sm:px-6 sm:pb-5 sm:pt-20 ${isLightTheme ? "text-[#4a2438]" : "text-[#fff0df]"}`}
       style={SERIF}
     >
       <style>{`
@@ -1342,8 +1342,8 @@ export default function KiteFestivalPage() {
         className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_15%_10%,rgba(255,178,122,0.2),transparent_38%),radial-gradient(circle_at_85%_80%,rgba(176,106,154,0.22),transparent_42%)]"
       />
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col gap-3">
-        <header className="flex flex-wrap items-center justify-between gap-3 pr-40 sm:pr-44">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-7xl flex-col gap-3 sm:min-h-[calc(100dvh-6.25rem)]">
+        <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               href="/game"
@@ -1370,7 +1370,7 @@ export default function KiteFestivalPage() {
         <section aria-label="Kite flying game" className="relative flex min-h-0 flex-1 flex-col">
           <div
             ref={stageRef}
-            className="kf-stage relative min-h-0 w-full flex-1 overflow-hidden rounded-[24px] border border-white/20 bg-[#4a2438]/40 shadow-2xl shadow-[#2b1328]/30"
+            className="kf-stage relative min-h-[280px] w-full flex-1 overflow-hidden rounded-[24px] border border-white/20 bg-[#4a2438]/40 shadow-2xl shadow-[#2b1328]/30 sm:min-h-[380px]"
           >
             <canvas
               ref={canvasRef}

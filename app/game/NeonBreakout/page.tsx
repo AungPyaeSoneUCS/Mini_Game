@@ -346,8 +346,8 @@ export default function NeonBreakout() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-[100dvh] w-full bg-slate-950 font-mono p-2 sm:p-4 touch-none select-none overflow-hidden">
-      <div className="w-full flex flex-col items-center max-w-6xl h-full justify-center">
+    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-950 p-2 pt-16 font-mono select-none sm:p-4 sm:pt-20">
+      <div className="my-auto flex w-full max-w-6xl flex-col items-center">
         
         {/* Back to Menu Navigation */}
         <div className="w-full mb-2 sm:mb-4 px-2 shrink-0 max-w-[800px]">
@@ -369,9 +369,9 @@ export default function NeonBreakout() {
 
         {/* Header */}
         <div className="mb-2 sm:mb-4 flex flex-col items-center w-full max-w-[800px] shrink-0">
-          <div className="w-full flex justify-between items-end pl-2 pr-40 sm:pr-44">
+          <div className="flex w-full items-end justify-between gap-3 pl-2">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-rose-400 uppercase tracking-widest drop-shadow-[0_0_15px_rgba(6,182,212,0.5)]">
-              Neon Breakout
+              Breakout
             </h1>
 
             {/* Full Screen Toggle Button */}
@@ -397,7 +397,7 @@ export default function NeonBreakout() {
         {/* Game Container */}
         <div 
           ref={containerRef}
-          className={`relative w-full aspect-[4/3] max-w-[min(100%,80vh)] sm:max-w-[min(800px,80vh)] rounded-xl overflow-hidden shadow-[0_0_50px_rgba(6,182,212,0.15)] ring-4 ring-slate-800 cursor-none bg-slate-900 shrink-0 ${isFullscreen ? 'h-screen rounded-none ring-0 max-w-none' : ''}`}
+          className={`relative w-full aspect-[4/3] max-w-[min(100%,80vh)] touch-none overflow-hidden rounded-xl bg-slate-900 shadow-[0_0_50px_rgba(6,182,212,0.15)] ring-4 ring-slate-800 cursor-none shrink-0 sm:max-w-[min(800px,80vh)] ${isFullscreen ? 'h-screen rounded-none ring-0 max-w-none' : ''}`}
           onPointerMove={handlePointerMove}
           onPointerDown={(e) => {
             e.preventDefault();

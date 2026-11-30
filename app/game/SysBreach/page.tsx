@@ -323,11 +323,11 @@ export default function SysBreach() {
   return (
     <div 
       ref={containerRef}
-      className={`flex flex-col items-center justify-between h-[100dvh] w-full bg-slate-950 font-mono p-2 sm:p-4 select-none touch-manipulation overflow-hidden transition-transform ${shake ? 'translate-x-1 translate-y-1' : ''}`}
+      className={`flex min-h-[100dvh] w-full flex-col items-center justify-between bg-slate-950 p-2 pt-16 font-mono transition-transform select-none touch-manipulation sm:p-4 sm:pt-20 ${shake ? 'translate-x-1 translate-y-1' : ''}`}
     >
       
       {/* Top Navigation Bar - Safely pinned above overlays */}
-      <div className="w-full max-w-5xl flex justify-between items-center mb-2 pl-2 pr-40 sm:pr-44 shrink-0 relative z-30">
+      <div className="relative z-30 mb-2 flex w-full max-w-5xl shrink-0 items-center justify-between gap-3 pl-2">
         <Link 
           href="/game" 
           className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-slate-500 hover:text-emerald-400 transition-colors group bg-slate-900/50 p-2 rounded-lg backdrop-blur-md border border-slate-800"
@@ -519,8 +519,8 @@ export default function SysBreach() {
 
       {/* OVERLAYS */}
       {gameState === "start" && (
-        <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center z-20 p-4 sm:p-6">
-          <div className="bg-slate-900 border border-emerald-500/30 p-6 sm:p-8 rounded-3xl text-center shadow-2xl w-full max-w-md">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-slate-950/90 p-4 backdrop-blur-md sm:p-6">
+          <div className="my-auto w-full max-w-md rounded-3xl border border-emerald-500/30 bg-slate-900 p-6 text-center shadow-2xl sm:p-8">
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-emerald-400 to-cyan-500 tracking-widest drop-shadow-[0_0_15px_rgba(16,185,129,0.5)] mb-4">
               SYS_BREACH
             </h2>
@@ -538,8 +538,8 @@ export default function SysBreach() {
       )}
 
       {gameState === "gameover" && (
-        <div className="absolute inset-0 bg-rose-950/90 backdrop-blur-md flex flex-col items-center justify-center z-20 p-4 sm:p-6">
-          <div className="bg-slate-900 border border-rose-500/30 p-6 sm:p-8 rounded-3xl text-center shadow-2xl w-full max-w-md">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-rose-950/90 p-4 backdrop-blur-md sm:p-6">
+          <div className="my-auto w-full max-w-md rounded-3xl border border-rose-500/30 bg-slate-900 p-6 text-center shadow-2xl sm:p-8">
             <h2 className="text-4xl sm:text-5xl font-black text-rose-500 mb-2 drop-shadow-[0_0_15px_rgba(244,63,94,0.8)]">
               CONNECTION SEVERED
             </h2>
@@ -555,8 +555,8 @@ export default function SysBreach() {
       )}
 
       {gameState === "victory" && (
-        <div className="absolute inset-0 bg-cyan-950/90 backdrop-blur-md flex flex-col items-center justify-center z-20 p-4 sm:p-6 text-center">
-          <div className="bg-slate-900 border border-cyan-500/30 p-6 sm:p-8 rounded-3xl text-center shadow-2xl w-full max-w-md">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-cyan-950/90 p-4 text-center backdrop-blur-md sm:p-6">
+          <div className="my-auto w-full max-w-md rounded-3xl border border-cyan-500/30 bg-slate-900 p-6 text-center shadow-2xl sm:p-8">
             <h2 className="text-4xl sm:text-5xl font-black text-cyan-400 mb-2 drop-shadow-[0_0_15px_rgba(6,182,212,0.8)] leading-tight">
               MAINFRAME COMPROMISED
             </h2>
