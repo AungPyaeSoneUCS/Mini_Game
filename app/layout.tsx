@@ -40,6 +40,12 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
+  verification: {
+    google: "FQpaR_Tv1rs12td65W3__R1tAcFm_3LgKzhdnNZPazw",
+  },
+  other: {
+    "google-site-verification": "vyG_LrozmDpy8fFdpRkY1h7iAb5YMue3bYys50hhSII",
+  },
 };
 
 export const viewport: Viewport = {
