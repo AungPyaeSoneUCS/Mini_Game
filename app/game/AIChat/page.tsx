@@ -150,6 +150,27 @@ const GAMES: GameInfo[] = [
     ],
   },
   {
+    id: "image-slider",
+    name: "Image Slider",
+    path: "/game/ImageSlider",
+    category: "Puzzle",
+    description:
+      "A 3×3 sliding image puzzle — choose a preset or upload your own photo, then rebuild the picture tile by tile.",
+    howToPlay:
+      "Pick a preset image or upload a photo, then press Start 3×3 Puzzle. Click or tap a tile beside the empty slot, swipe the board, or use the arrow keys to slide tiles. Rebuild the picture to win; preview the reference with Preview or P, and toggle Numbers for 1–8 badges.",
+    tip: "Solve the top row first, then the middle row, and finish the last two rows together — and upload a photo with a clear subject so matching is easier.",
+    keywords: [
+      "image slider",
+      "image slide",
+      "image puzzle",
+      "picture puzzle",
+      "photo puzzle",
+      "tile slide",
+      "sliding image",
+      "upload photo",
+    ],
+  },
+  {
     id: "guess-puzzle",
     name: "Life Hacker",
     path: "/game/GuessPuzzle",

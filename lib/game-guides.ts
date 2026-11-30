@@ -99,6 +99,23 @@ const GUIDES: Record<string, GameGuide> = {
     ],
     tips: ["Levels are grouped into ten tiers of increasing difficulty."],
   },
+  "/game/ImageSlider": {
+    title: "Image Slider",
+    tagline: "Tile slide 3×3",
+    objective:
+      "Choose a picture, then slide the eight tiles back into place to rebuild it. Every shuffle is checked for an even inversion count, so each puzzle is guaranteed solvable.",
+    controls: [
+      { label: "Slide", detail: "Click or tap a tile next to the empty slot, swipe the board, or use the arrow keys / WASD." },
+      { label: "Preview", detail: "Toggle Preview (or press P) to peek at the finished picture." },
+      { label: "Numbers", detail: "Toggle Numbers to show 1–8 badges on the tiles for easier planning." },
+      { label: "Shuffle", detail: "Use Shuffle to restart the same picture with a fresh solvable board." },
+      { label: "Fullscreen", detail: "Use the fullscreen button in the top bar." },
+    ],
+    tips: [
+      "Solve the top row first, then the middle row, and finish the last two rows together.",
+      "Upload a photo with a clear subject — busy pictures are much harder to match.",
+    ],
+  },
   "/game/KiteFestival": {
     title: "Kite Festival",
     tagline: "Paper winds",

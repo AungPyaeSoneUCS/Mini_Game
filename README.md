@@ -26,6 +26,7 @@ The root route (`/`) redirects to the game menu.
 | `/game/Game2048` | 2048 |
 | `/game/SimonSays` | Simon Says |
 | `/game/FullStackFlash` | Full-Stack Flash |
+| `/game/ImageSlider` | Image Slider |
 | `/game/GuessPuzzle` | Life Hacker |
 | `/game/MemoryMatch` | Memory Match |
 | `/game/MyanmarTyping` | Myanmar Typing |
