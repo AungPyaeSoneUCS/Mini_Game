@@ -22,6 +22,7 @@ import {
 /* ------------------------------------------------------------------ */
 
 type GameCategory =
+  | "Kids"
   | "Action"
   | "Puzzle"
   | "Memory"
@@ -65,6 +66,36 @@ const GAMES: GameInfo[] = [
       "wire desk",
       "sort stories",
       "breaking news",
+    ],
+  },
+  {
+    id: "sunny-scoop",
+    name: "Sunny Scoop",
+    path: "/game/SunnyScoop",
+    category: "Kids",
+    description:
+      "A cheerful newsroom game for ages 5–10: listen to picture stories with Pip the Owl, then stamp each one as real news or a Silly Fox trick.",
+    howToPlay:
+      "Tap Start my newspaper. Each round shows one big picture story from Barnaby Bear, Zippy Squirrel, or Silly Fox. Tap the speaker to hear the headline, then choose Real News to send it to the front page or Silly Fox to send it to the joke box. A wrong tap gives a gentle Pip hint and another try. After three stories, tap Print Newspaper for confetti and gold stars.",
+    tip: "Silly Fox's stories are always pretend — if an elephant skateboards to the moon, tap Silly! Barnaby and Zippy report real things that happen in Sunny Town.",
+    keywords: [
+      "sunny scoop",
+      "sunny",
+      "scoop",
+      "kids game",
+      "kids news",
+      "children game",
+      "pip the owl",
+      "pip",
+      "silly fox",
+      "barnaby bear",
+      "zippy squirrel",
+      "picture newspaper",
+      "newsroom game",
+      "real or fake",
+      "real news",
+      "pretend",
+      "ကလေးဂိမ်း",
     ],
   },
   {
@@ -448,6 +479,7 @@ interface RankedGame {
 }
 
 const CATEGORY_HINTS: Record<GameCategory, string[]> = {
+  Kids: ["kids", "children", "child", "preschool", "family", "toddler", "young"],
   Action: ["action", "arcade", "reflex", "reaction", "fast-paced", "fast paced"],
   Puzzle: ["puzzle", "brain", "logic", "merge", "word game", "number game"],
   Memory: ["memory", "remember", "recall", "sequence", "matching"],
@@ -523,6 +555,7 @@ function findGame(id: string): GameInfo {
 
 function respondList(): BotReply {
   const order: GameCategory[] = [
+    "Kids",
     "Action",
     "Puzzle",
     "Memory",
@@ -631,7 +664,7 @@ function respondAiOpponent(): BotReply {
 
 function respondIntro(): BotReply {
   return {
-    text: "I'm Game AI Bot, your guide to this arcade. I can describe any game, explain its controls, recommend something by category, or share a pro tip — in English or with common Burmese keywords. I work locally in your browser, with no login and no network calls.\n\nTry a quick prompt, or browse all 17 games.",
+    text: `I'm Game AI Bot, your guide to this arcade. I can describe any game, explain its controls, recommend something by category, or share a pro tip — in English or with common Burmese keywords. I work locally in your browser, with no login and no network calls.\n\nTry a quick prompt, or browse all ${GAMES.length} games.`,
     links: [{ label: "Open the arcade", path: "/game" }],
   };
 }

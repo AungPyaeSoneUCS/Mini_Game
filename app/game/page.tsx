@@ -24,6 +24,7 @@ import {
   QrCode,
   Radar,
   Search,
+  Sun,
   Swords,
   Trophy,
   Wind,
@@ -205,6 +206,17 @@ const GAMES: GameEntry[] = [
     icon: Puzzle,
     gradient: "from-blue-400 to-indigo-500",
     glow: "rgba(99, 102, 241, 0.35)",
+  },
+  {
+    id: "sunny-scoop",
+    name: "Sunny Scoop",
+    path: "/game/SunnyScoop",
+    description:
+      "A cheerful kids' newsroom: hear picture stories with Pip the Owl, stamp real news or Silly Fox tricks, then print with confetti.",
+    category: "Kids",
+    icon: Sun,
+    gradient: "from-[#ffd166] via-[#ff9f1c] to-[#ff6b6b]",
+    glow: "rgba(255, 159, 28, 0.4)",
   },
   {
     id: "sys-breach",

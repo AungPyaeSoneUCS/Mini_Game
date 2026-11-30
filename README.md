@@ -36,6 +36,7 @@ The root route (`/`) redirects to the game menu.
 | `/game/NeonSnake` | Snake |
 | `/game/NeonTicTacToe` | Tic-Tac-Toe |
 | `/game/SlidingTilePuzzle` | Sliding Puzzle |
+| `/game/SunnyScoop` | Sunny Scoop — Little Reporter |
 | `/game/SysBreach` | Sys Breach |
 | `/game/AIChat` | Game AI Bot (asks/answers questions about every game) |
 | `/game/QR` | QR Generator |

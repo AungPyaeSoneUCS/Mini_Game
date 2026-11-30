@@ -231,6 +231,44 @@ const GUIDES: Record<string, GameGuide> = {
     ],
     tips: ["Plan a few moves ahead — random sliding makes the puzzle much harder."],
   },
+  "/game/SunnyScoop": {
+    title: "Sunny Scoop",
+    tagline: "Little reporter newsroom",
+    objective:
+      "Read three picture stories with Pip the Owl, decide whether each one is real news or a Silly Fox trick, then print the Sunny Town Scoop and collect gold stars.",
+    controls: [
+      {
+        label: "Read aloud",
+        detail:
+          "Tap the speaker on the story card to hear the headline, or use the Sound button to turn voice and sound effects on or off.",
+      },
+      {
+        label: "Real News",
+        detail:
+          "Tap the big teal ✓ button to stamp a real story onto the front page.",
+      },
+      {
+        label: "Silly Fox",
+        detail:
+          "Tap the big purple 😄 button to catch a pretend story and send it to the joke box.",
+      },
+      {
+        label: "Print",
+        detail:
+          "After three stories, tap PRINT NEWSPAPER for confetti, a happy owl dance, and 3 gold stars.",
+      },
+      {
+        label: "Comfort",
+        detail:
+          "Sunny/Cozy switches between the bright daytime palette and a calm bedtime palette. The fullscreen button keeps kids focused.",
+      },
+    ],
+    tips: [
+      "Wrong taps never end the game — Pip gives a gentle hint so you can try again.",
+      "Silly Fox makes up impossible stories; Barnaby and Zippy report things that really happen.",
+      "Gold stars are saved on this device, and more stars unlock fun hats and stickers for the animal reporters.",
+    ],
+  },
   "/game/SysBreach": {
     title: "Sys Breach",
     tagline: "Deckbuilding roguelike",
