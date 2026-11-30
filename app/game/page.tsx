@@ -18,6 +18,7 @@ import {
   Keyboard,
   KeyRound,
   Layers,
+  Newspaper,
   Puzzle,
   QrCode,
   Radar,
@@ -42,6 +43,17 @@ interface GameEntry {
 }
 
 const GAMES: GameEntry[] = [
+  {
+    id: "deadline-desk",
+    name: "Deadline Desk — Newsroom Rush",
+    path: "/game/DeadlineDesk",
+    description:
+      "Sort breaking wire stories onto the right desk before the print deadline. Build a streak, protect the front page, and beat your best edition.",
+    category: "Simulation",
+    icon: Newspaper,
+    gradient: "from-[#d93829] via-[#d4a373] to-[#2a9d8f]",
+    glow: "rgba(217, 56, 41, 0.35)",
+  },
   {
     id: "kite-festival",
     name: "Kite Festival — Paper Winds",

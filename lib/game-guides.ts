@@ -33,6 +33,24 @@ const GUIDES: Record<string, GameGuide> = {
     ],
     tips: ["Try “How to play Neon Snake?” or “Recommend a puzzle game.”"],
   },
+  "/game/DeadlineDesk": {
+    title: "Deadline Desk",
+    tagline: "Newsroom rush",
+    objective:
+      "Sort incoming wire stories onto the correct desk before the print deadline. File accurate copy to build a streak, protect the front page, and beat your best edition.",
+    controls: [
+      { label: "File a story", detail: "Drag the top wire card into a desk, click or tap a desk, or press 1, 2, or 3." },
+      { label: "1 · Front Page", detail: "Verified breaking and national stories belong on the front page." },
+      { label: "2 · City Desk", detail: "Local metro stories from the city tipline belong here." },
+      { label: "3 · Spike", detail: "Unverified tips, hoaxes, and non-stories get spiked." },
+      { label: "Pause", detail: "Press P or Space. Enter starts a new shift. F toggles fullscreen." },
+    ],
+    tips: [
+      "A correct placement adds to your streak; a wrong desk costs one edition integrity mark and resets the streak.",
+      "Three wrong placements end the shift early. The deadline clock keeps running even while you think.",
+      "Read the source tag quickly: NATIONAL goes front, CITY goes local, UNVERIFIED goes to the spike.",
+    ],
+  },
   "/game/EndlessRunner": {
     title: "Neon Runner",
     tagline: "Endless arcade sprint",

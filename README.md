@@ -20,6 +20,7 @@ The root route (`/`) redirects to the game menu.
 | Route | Page |
 | --- | --- |
 | `/game` | Game menu |
+| `/game/DeadlineDesk` | Deadline Desk — Newsroom Rush |
 | `/game/KiteFestival` | Kite Festival — Paper Winds |
 | `/game/EndlessRunner` | Endless Runner |
 | `/game/Game2048` | Neon 2048 |
@@ -42,7 +43,7 @@ The root route (`/`) redirects to the game menu.
 
 Every page has a fixed top-right control cluster with the day/night toggle. The choice is saved in `localStorage` and applied before first paint. The Kite Festival and Endless Runner canvases follow the active palette; the other games keep their neon arena artwork.
 
-On every `/game*` page (including the game menu, AI Bot, and QR Generator), the cluster also has a separate **How to play** button beside the theme toggle. It opens a responsive, route-specific guide with the objective, controls, and tips. It closes with **Got it**, the X button, Esc, or an outside click; pressing `?` also opens it. Opening the guide pauses an active Endless Runner or Kite Festival run and resumes it on close.
+On every `/game*` page (including the game menu, AI Bot, and QR Generator), the cluster also has a separate **How to play** button beside the theme toggle. It opens a responsive, route-specific guide with the objective, controls, and tips. It closes with **Got it**, the X button, Esc, or an outside click; pressing `?` also opens it. Opening the guide pauses an active Endless Runner, Kite Festival, or Deadline Desk session and resumes it on close.
 
 Settings are split into their own buttons instead of being buried on start screens:
 
@@ -50,6 +51,10 @@ Settings are split into their own buttons instead of being buried on start scree
 - **Difficulty** (Endless Runner and Neon Snake): Easy / Normal / Hard. Endless Runner scales starting speed, spawns, and acceleration by 0.8× / 1.0× / 1.5×.
 
 Endless Runner keeps its high score in `localStorage`. Kite Festival fills the available screen and supports fullscreen via the HUD button or the `F` key.
+
+## Deadline Desk
+
+`/game/DeadlineDesk` is a 75-second newsroom sorting game. Wire cards arrive one at a time; drag them into **Front Page**, **City Desk**, or **Spike**, or press `1` / `2` / `3`. Correct calls build a streak and score, while three bad calls end the edition early. The desk supports click/tap assignment, keyboard shortcuts, drag-and-drop, fullscreen, and a saved best score in `localStorage`. The newsprint visual style uses CSS Grid, paper grain, tactile card shadows, a breaking-news ticker, and publish/kill stamp animations.
 
 ## PWA
 

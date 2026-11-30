@@ -26,6 +26,7 @@ type GameCategory =
   | "Puzzle"
   | "Memory"
   | "Strategy"
+  | "Simulation"
   | "Quiz"
   | "Typing"
   | "Utility"
@@ -43,6 +44,29 @@ interface GameInfo {
 }
 
 const GAMES: GameInfo[] = [
+  {
+    id: "deadline-desk",
+    name: "Deadline Desk",
+    path: "/game/DeadlineDesk",
+    category: "Simulation",
+    description:
+      "A 75-second newsroom sorting game: read the wire, file each story to the right desk, and protect the front page before the presses roll.",
+    howToPlay:
+      "Drag the top story into Front Page, City Desk, or Spike, or press 1, 2, or 3. National and breaking wire copy goes to the front, city-tipline stories go local, and unverified tips get spiked. A correct call builds your streak; three wrong calls end the shift.",
+    tip: "Read the source tag before the headline — NATIONAL, CITY, and UNVERIFIED are the fastest clues, and the clock keeps running while you decide.",
+    keywords: [
+      "deadline desk",
+      "deadline",
+      "newsroom",
+      "newsroom rush",
+      "newspaper",
+      "editor",
+      "editorial",
+      "wire desk",
+      "sort stories",
+      "breaking news",
+    ],
+  },
   {
     id: "endless-runner",
     name: "Endless Runner",
@@ -407,6 +431,7 @@ const CATEGORY_HINTS: Record<GameCategory, string[]> = {
   Puzzle: ["puzzle", "brain", "logic", "merge", "word game", "number game"],
   Memory: ["memory", "remember", "recall", "sequence", "matching"],
   Strategy: ["strategy", "strategic", "turn-based", "tactical", "deck", "planning"],
+  Simulation: ["simulation", "sim", "newsroom", "sorting", "sorting game", "decision"],
   Quiz: ["quiz", "trivia", "knowledge", "questions", "web dev"],
   Typing: ["typing", "keyboard", "speed", "unicode"],
   Utility: ["utility", "tool", "generator", "export", "scanner"],
@@ -415,6 +440,7 @@ const CATEGORY_HINTS: Record<GameCategory, string[]> = {
 
 const QUICK_PROMPTS = [
   "Which games are available?",
+  "How to play Deadline Desk?",
   "How to play Neon Snake?",
   "Recommend a puzzle game",
   "Give me a tip for 2048",
@@ -480,6 +506,7 @@ function respondList(): BotReply {
     "Puzzle",
     "Memory",
     "Strategy",
+    "Simulation",
     "Quiz",
     "Typing",
     "Utility",
