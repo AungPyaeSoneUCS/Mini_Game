@@ -213,18 +213,28 @@ export default function FullStackFlash() {
           </div>
         </div>
 
-        <header className="mb-5 rounded-3xl border p-5 sm:p-7 relative overflow-hidden" style={panelStyle}>
-          <div className="absolute inset-0 pointer-events-none opacity-30" style={{ background: `radial-gradient(circle at 15% 20%, ${c.accent}, transparent 35%), radial-gradient(circle at 85% 30%, ${c.good}, transparent 30%)` }} />
-          <div className="relative">
-            <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider" style={{ background: c.accentSoft, color: c.accent }}>
-              <Sparkles size={14} /> Full-Stack Flash
+        <header className="mb-4 rounded-2xl border px-4 py-3 sm:px-5 sm:py-4" style={panelStyle}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: c.accentSoft, color: c.accent }}>
+                  <Sparkles size={16} />
+                </span>
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight" style={{ color: c.text }}>
+                    Full-Stack Flash
+                  </h1>
+                  <p className="text-xs sm:text-sm" style={{ color: c.muted }}>
+                    Pick a category, answer random questions, and score points — no timer.
+                  </p>
+                </div>
+              </div>
             </div>
-            <h1 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-black tracking-tight" style={{ color: c.text }}>
-              Learn to code, one question at a time
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm sm:text-base" style={{ color: c.muted }}>
-              Pick a category, choose your difficulty, and answer random questions. No timer — just learn, score points, and have fun. Made for ages 10–16.
-            </p>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              <span className="rounded-full px-2.5 py-1" style={{ background: c.accentSoft, color: c.accent }}>10 categories</span>
+              <span className="rounded-full px-2.5 py-1" style={{ background: c.panelAlt, color: c.muted, border: `1px solid ${c.border}` }}>450 Qs each</span>
+              <span className="rounded-full px-2.5 py-1" style={{ background: c.panelAlt, color: c.muted, border: `1px solid ${c.border}` }}>Ages 10–16</span>
+            </div>
           </div>
         </header>
 
