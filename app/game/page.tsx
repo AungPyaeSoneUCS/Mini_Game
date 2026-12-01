@@ -101,7 +101,7 @@ const GAMES: GameEntry[] = [
     id: "full-stack-flash",
     name: "Full-Stack Flash",
     path: "/game/FullStackFlash",
-    description: "A rapid-fire quiz on React, Next.js, Node and modern web fundamentals.",
+    description: "No-timer coding quiz with 10 categories, 450 questions each, random rounds, and easy/normal/hard modes.",
     category: "Quiz",
     icon: Zap,
     gradient: "from-cyan-400 to-purple-500",

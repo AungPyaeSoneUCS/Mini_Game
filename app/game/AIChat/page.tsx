@@ -165,10 +165,10 @@ const GAMES: GameInfo[] = [
     path: "/game/FullStackFlash",
     category: "Quiz",
     description:
-      "A rapid-fire multiple-choice quiz on React, Next.js, Node, databases, and web fundamentals.",
+      "A no-timer coding quiz for ages 10–16 with 10 categories (Web Foundations, HTML, CSS, JavaScript, React, Node.js, Python, Flask, C++, Full Stack), each with up to 450 random questions.",
     howToPlay:
-      "Start the round, read each question, and click one of the four answers. Correct picks build your score while the timer counts down through a bank of 100 technical questions.",
-    tip: "Read the full question before the options — several answers differ by only one word, such as useState versus useMemo.",
+      "Pick a category and difficulty (Easy 10 questions, Normal 15, Hard 20), then answer random multiple-choice questions. There is no timer. After each answer you see whether you were correct, points earned, and an explanation. Finish the round to see your total score and accuracy.",
+    tip: "Start with Easy in a category you know, then try Hard for deeper concepts. Switch themes (Space/Ocean/Candy/Forest) and Day/Night mode to make it comfortable to play.",
     keywords: [
       "full stack flash",
       "fullstack flash",
@@ -178,6 +178,19 @@ const GAMES: GameInfo[] = [
       "web dev quiz",
       "technical quiz",
       "questions",
+      "html quiz",
+      "css quiz",
+      "javascript quiz",
+      "react quiz",
+      "node quiz",
+      "python quiz",
+      "flask quiz",
+      "c++ quiz",
+      "web foundations",
+      "no timer quiz",
+      "easy normal hard",
+      "day night mode",
+      "coding quiz",
     ],
   },
   {

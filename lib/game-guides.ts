@@ -70,13 +70,20 @@ const GUIDES: Record<string, GameGuide> = {
   },
   "/game/FullStackFlash": {
     title: "Full Stack Flash",
-    tagline: "Ten seconds per question",
-    objective: "Answer ten web-development questions correctly before each 10-second timer expires.",
+    tagline: "Learn to code, one question at a time",
+    objective:
+      "Pick a coding category, choose Easy, Normal, or Hard, and answer random questions. There is no timer — learn at your own pace and score points for each correct answer.",
     controls: [
-      { label: "Answer", detail: "Click or tap one of the four answer buttons." },
-      { label: "Fullscreen", detail: "Use the fullscreen button in the page header." },
+      { label: "Choose category", detail: "Pick from 10 categories: Web Foundations, HTML, CSS, JavaScript, React, Node.js, Python, Flask, C++, or Full Stack." },
+      { label: "Choose mode", detail: "Easy = 10 questions (10 pts each), Normal = 15 (15 pts), Hard = 20 (20 pts)." },
+      { label: "Answer", detail: "Click or tap one of the four answer buttons. You’ll see the correct answer, explanation, and points after each question." },
+      { label: "Themes & day/night", detail: "Switch between Space, Ocean, Candy, and Forest themes, and toggle Day/Night mode." },
     ],
-    tips: ["Score comes from correct answers, so speed and accuracy both matter."],
+    tips: [
+      "Each category has up to 450 questions and rounds are randomly picked.",
+      "No timer — focus on understanding. Your score is shown after every question.",
+      "Theme and day/night settings are saved for your next visit.",
+    ],
   },
   "/game/Game2048": {
     title: "2048",
