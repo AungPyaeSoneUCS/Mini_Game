@@ -285,10 +285,10 @@ const GAMES: GameInfo[] = [
     path: "/game/NeonBreakout",
     category: "Action",
     description:
-      "Bounce a ball with your paddle to shatter a wall of colorful firewall bricks.",
+      "Bounce a ball with your paddle to shatter neon brick walls across 150 levels, collecting falling power-ups.",
     howToPlay:
-      "Move the paddle with the Left/Right arrows, A/D, your mouse, or touch. Keep the ball in play and clear all the bricks before losing your lives. Fullscreen mode is available for a bigger field.",
-    tip: "Strike the ball with the edge of the paddle to change its angle — that is how you steer it into untouched brick clusters.",
+      "Move the paddle with the Left/Right arrows, A/D, your mouse, or touch and press Space or click to launch. Clear every brick to advance through 150 levels that grow faster and denser. Catch dropping power-ups for a wide paddle (W), multi-ball (M), slow ball (S), fire ball (F), or an extra life (+). You have 3 lives (up to 5), can pause with P, and can enter fullscreen for a bigger field.",
+    tip: "Strike the ball with the edge of the paddle to change its angle, and grab the fire-ball power-up to carve straight through multi-hit bricks.",
     keywords: [
       "breakout",
       "breakout game",
@@ -296,6 +296,8 @@ const GAMES: GameInfo[] = [
       "bricks",
       "paddle ball",
       "firewall blocks",
+      "power ups",
+      "150 levels",
     ],
   },
   {

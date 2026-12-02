@@ -151,7 +151,7 @@ const GAMES: GameEntry[] = [
     id: "neon-breakout",
     name: "Breakout",
     path: "/game/NeonBreakout",
-    description: "Shatter firewall bricks with a bright ball and careful angles.",
+    description: "Shatter neon brick walls across 150 levels with power-ups, lives, and fullscreen play.",
     category: "Action",
     icon: Grid2X2,
     gradient: "from-cyan-400 to-blue-500",

@@ -156,13 +156,19 @@ const GUIDES: Record<string, GameGuide> = {
   },
   "/game/NeonBreakout": {
     title: "Breakout",
-    tagline: "Clear the wall",
-    objective: "Bounce the ball with your paddle and break every block without letting the ball fall.",
+    tagline: "Clear 150 neon walls",
+    objective: "Bounce the ball with your paddle, break every brick, and climb through 150 increasingly difficult levels without running out of lives.",
     controls: [
       { label: "Move", detail: "Use ← / → or A / D, or drag your mouse or finger across the arena." },
-      { label: "Start", detail: "Press Space or tap the arena to launch the ball." },
+      { label: "Launch", detail: "Press Space or click / tap the arena to launch the ball." },
+      { label: "Pause", detail: "Press P or the pause button to stop and resume." },
+      { label: "Fullscreen", detail: "Use the fullscreen button for a larger play area on desktop and mobile." },
     ],
-    tips: ["Hit the ball near the paddle edge to change its angle."],
+    tips: [
+      "Catch falling power-ups: W widens the paddle, M adds balls, S slows the ball, F makes it burn through bricks, and + grants an extra life.",
+      "Hit the ball near the paddle edge to steer it into untouched brick clusters.",
+      "Later levels use denser patterns and multi-hit bricks — clear the weakest columns first to keep the ball moving.",
+    ],
   },
   "/game/NeonOutpost": {
     title: "Outpost",
