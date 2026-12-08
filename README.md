@@ -1,81 +1,174 @@
-# Game Hub
+# 🎮 Game Hub
 
-A Next.js App Router project containing a menu of browser games and utility pages.
+> A neon-lit collection of browser games, puzzles, and utilities — built with Next.js and playable anywhere.
 
-**Owner:** [AungPyaeSoneUCS](https://github.com/AungPyaeSoneUCS)
+<p align="center">
+  <a href="https://github.com/AungPyaeSoneUCS/Mini_Game/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AungPyaeSoneUCS/Mini_Game?style=flat-square&color=06b6d4" /></a>
+  <a href="https://github.com/AungPyaeSoneUCS/Mini_Game/network/members"><img alt="GitHub forks" src="https://img.shields.io/github/forks/AungPyaeSoneUCS/Mini_Game?style=flat-square&color=d946ef" /></a>
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000?style=flat-square&logo=nextdotjs" />
+  <img alt="React" src="https://img.shields.io/badge/React-19-087ea4?style=flat-square&logo=react" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white" />
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" /></a>
+</p>
 
-## Getting started
+<p align="center">
+  <a href="https://github.com/AungPyaeSoneUCS/Mini_Game">Repository</a> ·
+  <a href="https://github.com/AungPyaeSoneUCS">Author</a> ·
+  <a href="#-getting-started">Getting started</a> ·
+  <a href="#-license">License</a>
+</p>
+
+---
+
+**Game Hub** is a single Next.js App Router site that bundles 20 playable experiences into one polished arcade menu — from fast-paced action and physics games to memory, typing, quiz, and strategy titles, plus an AI-style game helper and a QR code generator. Everything runs in the browser, with no backend required.
+
+## ✨ Highlights
+
+- 🕹️ **20 games & tools** in one searchable, category-filtered menu
+- 🌗 **Day / night theme** that persists and applies before first paint (no flash)
+- 📖 **Route-aware "How to play"** modal on every page — objective, controls, and tips
+- 📱 **Installable PWA** with offline app-shell caching and an install prompt
+- 🎯 **Saved progress** — best scores, preferences, and settings stay in `localStorage`
+- ⚡ **Keyboard + touch** support, fullscreen modes, and a landscape hint on phones
+- 🎨 **Neon arcade styling** with Tailwind CSS v4, gradients, and glow effects
+
+## 🎮 Game Catalog
+
+| Game | Category | What it is |
+| --- | --- | --- |
+| **Deadline Desk — Newsroom Rush** | Simulation | A 75-second newsroom sorting game. Drag wire stories to the right desk or press `1` / `2` / `3`. |
+| **Kite Festival — Paper Winds** | Physics | Catch the wind, collect paper lights, and dodge storms in a warm, screen-filling kite game. |
+| **Endless Runner** | Action | Jump, double-jump, and air-walk across an accelerating obstacle grid. |
+| **2048** | Puzzle | Merge numbered tiles with swipes or arrow keys until 2048 glows. |
+| **Simon Says** | Memory | Repeat an ever-growing sequence of glowing pads before it slips away. |
+| **Full-Stack Flash** | Quiz | A no-timer coding quiz with 10 categories, random rounds, and Easy / Normal / Hard modes. |
+| **Image Slider** | Puzzle | Rebuild a chosen picture by sliding its eight tiles into the empty slot. |
+| **Life Hacker** | Puzzle | Decode 100 timed word puzzles based on everyday life challenges. |
+| **Memory Match** | Memory | Flip glowing cards and clear every matching pair in as few moves as possible. |
+| **Myanmar Typing** | Typing | Build Myanmar Unicode speed and accuracy with timed sentences. |
+| **Breakout** | Action | Shatter neon brick walls across 150 levels with power-ups and lives. |
+| **Outpost** | Strategy | Gather, defend, and survive the swarm in a turn-based base builder. |
+| **Pong** | Action | The retro classic, rebuilt for the modern arcade. |
+| **Snake** | Action | Classic snake mechanics with cyberpunk visuals and rising speed. |
+| **Tic-Tac-Toe** | Strategy | Outsmart a clever opponent or challenge a friend on a glowing grid. |
+| **Sliding Puzzle** | Puzzle | Slide numbered tiles back into perfect order with the fewest moves. |
+| **Sunny Scoop** | Kids | A cheerful kids' newsroom: hear picture stories with Pip the Owl, stamp real or silly news, and print with confetti. |
+| **Sys Breach** | Strategy | A deckbuilding roguelike where every algorithm cracks another layer of ICE. |
+| **Game AI Bot** | Tool | A local, deterministic assistant that answers questions about every game on the site. |
+| **QR Generator** | Tool | Turn links or text into a styled, downloadable QR code. |
+
+## 🧱 Tech Stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
+| UI | [React 19](https://react.dev/), [Tailwind CSS 4](https://tailwindcss.com/) |
+| Language | [TypeScript 5](https://www.typescriptlang.org/) |
+| Icons | [lucide-react](https://lucide.dev/) |
+| QR codes | [qrcode.react](https://github.com/zpao/qrcode.react) |
+| Offline | Custom service worker + web manifest (PWA) |
+
+## 🚀 Getting Started
+
+**Requirements:** Node.js 18.18+ (Node 20+ recommended) and npm.
 
 ```bash
+# 1. Install dependencies
 npm install
+
+# 2. Start the dev server
 npm run dev
 ```
 
-Open [http://localhost:3000/game](http://localhost:3000/game).
+Open **[http://localhost:3000/game](http://localhost:3000/game)** — the root route (`/`) redirects to the game menu.
 
-The root route (`/`) redirects to the game menu.
+### Production build
 
-## Available routes
+```bash
+npm run build
+npm start
+```
 
-| Route | Page |
+> The service worker registers only in production builds.
+
+## 🗂️ Project Structure
+
+```
+.
+├─ app/
+│  ├─ game/                 # Game menu + one folder per game/tool
+│  ├─ layout.tsx            # Root layout, metadata, theme bootstrap
+│  └─ globals.css
+├─ components/              # Shared UI (top controls, settings, PWA, hints)
+├─ lib/                     # Game data: story bank, quiz bank, guides
+├─ public/                  # Icons, manifest, service worker, verification
+├─ scripts/                 # PWA icon generation
+└─ package.json
+```
+
+### Routes at a glance
+
+`/game` is the hub. Individual pages live under `/game/<Name>`, for example:
+
+```
+/game/DeadlineDesk    /game/KiteFestival    /game/EndlessRunner
+/game/Game2048        /game/SimonSays       /game/FullStackFlash
+/game/ImageSlider     /game/GuessPuzzle     /game/MemoryMatch
+/game/MyanmarTyping   /game/NeonBreakout    /game/NeonOutpost
+/game/NeonPong        /game/NeonSnake       /game/NeonTicTacToe
+/game/SlidingTilePuzzle  /game/SunnyScoop   /game/SysBreach
+/game/AIChat          /game/QR
+```
+
+## 🌗 Controls & Settings
+
+Every `/game*` page shares a fixed top-right control cluster:
+
+- **Theme toggle** — dark / light, saved in `localStorage` and applied before first paint.
+- **Back to game menu** — present on all game pages.
+- **How to play** — opens a route-specific guide (also bound to `?`). Close with **Got it**, the ✕, `Esc`, or an outside click. Opening it pauses an active run and resumes on close.
+- **Customize** *(Endless Runner)* — six runner colors with live preview.
+- **Difficulty** *(Endless Runner & Snake)* — Easy / Normal / Hard.
+
+Best scores for Endless Runner, Deadline Desk, and others are stored locally on your device.
+
+## 📲 PWA & Mobile
+
+- `public/manifest.webmanifest` defines the app name, theme colors, and 192/512 px icons.
+- `public/sw.js` caches the app shell for offline use (production only).
+- An install button appears when the browser supports it; on iOS it shows an "Add to Home Screen" hint.
+- Portrait phones get a dismissible landscape hint for a bigger play area.
+
+## 🛠️ Scripts
+
+| Command | Description |
 | --- | --- |
-| `/game` | Game menu |
-| `/game/DeadlineDesk` | Deadline Desk — Newsroom Rush |
-| `/game/KiteFestival` | Kite Festival — Paper Winds |
-| `/game/EndlessRunner` | Endless Runner |
-| `/game/Game2048` | 2048 |
-| `/game/SimonSays` | Simon Says |
-| `/game/FullStackFlash` | Full-Stack Flash |
-| `/game/ImageSlider` | Image Slider |
-| `/game/GuessPuzzle` | Life Hacker |
-| `/game/MemoryMatch` | Memory Match |
-| `/game/MyanmarTyping` | Myanmar Typing |
-| `/game/NeonBreakout` | Breakout |
-| `/game/NeonOutpost` | Outpost |
-| `/game/NeonPong` | Pong |
-| `/game/NeonSnake` | Snake |
-| `/game/NeonTicTacToe` | Tic-Tac-Toe |
-| `/game/SlidingTilePuzzle` | Sliding Puzzle |
-| `/game/SunnyScoop` | Sunny Scoop — Little Reporter |
-| `/game/SysBreach` | Sys Breach |
-| `/game/AIChat` | Game AI Bot (asks/answers questions about every game) |
-| `/game/QR` | QR Generator |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm start` | Serve the production build |
+| `npm run typecheck` | Run TypeScript checks (`tsc --noEmit`) |
+| `npm run icons` | Regenerate PWA icons in `public/` |
 
-## Top controls, day / night mode, and How to play
+## 🤝 Contributing
 
-Every page has a fixed top-right control cluster with the day/night toggle. The choice is saved in `localStorage` and applied before first paint. Every game also shows a **Back to game menu** button in that cluster, in addition to its in-page arcade link. The Kite Festival and Endless Runner canvases follow the active palette; the other games keep their arcade artwork.
+Ideas, bug reports, and pull requests are welcome!
 
-On every `/game*` page (including the game menu, AI Bot, and QR Generator), the cluster also has a separate **How to play** button beside the theme toggle. It opens a responsive, route-specific guide with the objective, controls, and tips. It closes with **Got it**, the X button, Esc, or an outside click; pressing `?` also opens it. Opening the guide pauses an active Endless Runner, Kite Festival, or Deadline Desk session and resumes it on close.
+1. Fork the repository
+2. Create a branch: `git checkout -b feat/my-idea`
+3. Commit your changes
+4. Open a pull request
 
-Settings are split into their own buttons instead of being buried on start screens:
+Please run `npm run typecheck` and `npm run build` before submitting.
 
-- **Customize** (Endless Runner only): six runner colors with a live preview, saved in `localStorage`.
-- **Difficulty** (Endless Runner and Snake): Easy / Normal / Hard. Endless Runner scales starting speed, spawns, and acceleration by 0.8× / 1.0× / 1.5×.
+## 📄 License
 
-Endless Runner keeps its high score in `localStorage`. Kite Festival fills the available screen and supports fullscreen via the HUD button or the `F` key.
+Released under the **MIT License** — free to use, modify, and distribute, with attribution. See [LICENSE](./LICENSE) for the full text.
 
-## Deadline Desk
+---
 
-`/game/DeadlineDesk` is a 75-second newsroom sorting game. Wire cards arrive one at a time; drag them into **Front Page**, **City Desk**, or **Spike**, or press `1` / `2` / `3`. Correct calls build a streak and score, while three bad calls end the edition early. The desk supports click/tap assignment, keyboard shortcuts, drag-and-drop, fullscreen, and a saved best score in `localStorage`. The newsprint visual style uses CSS Grid, paper grain, tactile card shadows, a breaking-news ticker, and publish/kill stamp animations.
-
-## PWA
-
-The app is installable as a PWA. It includes:
-
-- `public/manifest.webmanifest` with app name, owner link, theme colors, and 192/512 px icons
-- `public/sw.js` for offline caching of the app shell
-- A floating download icon (bottom-left) that appears when the browser supports installation; on iOS it reveals a short "Add to Home Screen" hint when tapped
-
-Service worker registration only happens in production builds.
-
-## Mobile
-
-Game pages show a dismissible landscape hint on portrait phones for a bigger play area. Portrait play still works — the hint can be closed and remembered.
-
-## Scripts
-
-- `npm run dev` — start the development server
-- `npm run build` — production build
-- `npm start` — serve the production build
-- `npm run typecheck` — run TypeScript checks
-- `npm run icons` — regenerate PWA icons in `public/`
+<p align="center">
+  Made with 💙 by <a href="https://github.com/AungPyaeSoneUCS"><strong>AungPyaeSoneUCS</strong></a>
+  <br />
+  <sub>© <span id="year">2026</span> AungPyaeSoneUCS · Play fair, have fun.</sub>
+</p>
