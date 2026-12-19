@@ -340,7 +340,7 @@ export default function FullStackFlash() {
                   const isSelected = i === selected;
                   let bg = c.panelAlt;
                   let border = c.border;
-                  let text = c.text;
+                  const text = c.text;
                   if (revealed && isCorrect) { bg = night ? "rgba(52,211,153,0.15)" : "rgba(5,150,105,0.1)"; border = c.good; }
                   if (revealed && isSelected && !isCorrect) { bg = night ? "rgba(251,113,133,0.15)" : "rgba(225,29,72,0.08)"; border = c.bad; }
                   return (

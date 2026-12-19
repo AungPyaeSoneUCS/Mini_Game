@@ -32,7 +32,7 @@ export default function SlidingTilePuzzle() {
   const [isReady, setIsReady] = useState(false);
 
   const startNewGame = useCallback(() => {
-    let currentTiles = getSolvedState();
+    const currentTiles = getSolvedState();
     let emptyIdx = NUM_TILES - 1;
     let lastMove = -1;
     
