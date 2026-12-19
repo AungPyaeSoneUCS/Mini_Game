@@ -92,6 +92,10 @@ npm start
 
 > The service worker registers only in production builds.
 
+### Sitemap and robots.txt
+
+`/sitemap.xml` lists the game menu and every `/game/*` route, and `/robots.txt` allows crawling and points to the sitemap. Both use `NEXT_PUBLIC_SITE_URL` as the base URL (for example `https://my-preview.vercel.app`) and fall back to `https://titanedu.vercel.app`. The route list comes from the guides in `lib/game-guides.ts`, so a new game shows up in the sitemap once it has a guide.
+
 ## 🗂️ Project Structure
 
 ```

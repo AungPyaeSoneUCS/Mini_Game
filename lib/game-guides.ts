@@ -303,6 +303,9 @@ const FALLBACK: GameGuide = {
   tips: ["Use the Game AI Bot if you need rules or a recommendation."],
 };
 
+// Every page under /game has a guide, so the guide keys double as the route list.
+export const GAME_ROUTES: readonly string[] = Object.keys(GUIDES);
+
 export function getGuide(pathname: string): GameGuide {
   return GUIDES[pathname] ?? FALLBACK;
 }
