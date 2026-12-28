@@ -41,7 +41,7 @@ const getAiMove = (squares: Player[]): number => {
   
   // Helper to find a winning move for a given player
   const findWinningMove = (player: Player) => {
-    for (let i of emptyIndices) {
+    for (const i of emptyIndices) {
       const boardCopy = [...squares];
       boardCopy[i] = player;
       if (calculateWinner(boardCopy)?.winner === player) return i;

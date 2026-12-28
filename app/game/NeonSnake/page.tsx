@@ -72,7 +72,6 @@ export default function NeonSnake() {
         x: Math.floor(Math.random() * GRID_SIZE),
         y: Math.floor(Math.random() * GRID_SIZE)
       };
-      // eslint-disable-next-line no-loop-func
       isOccupied = currentSnake.some(segment => segment.x === newFood.x && segment.y === newFood.y);
     }
     return newFood!;

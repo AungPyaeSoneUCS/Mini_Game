@@ -124,7 +124,7 @@ export default function SysBreach() {
   const drawCards = (amount: number, currentDeck: Card[], currentDiscard: Card[], currentHand: Card[]) => {
     let newDeck = [...currentDeck];
     let newDiscard = [...currentDiscard];
-    let newHand = [...currentHand];
+    const newHand = [...currentHand];
 
     for (let i = 0; i < amount; i++) {
       if (newDeck.length === 0) {
@@ -221,8 +221,8 @@ export default function SysBreach() {
     setHand(newHand);
     setDiscard([...discard, card]);
     
-    let newPlayer = { ...player, energy: player.energy - card.cost };
-    let newEnemy = { ...enemy };
+    const newPlayer = { ...player, energy: player.energy - card.cost };
+    const newEnemy = { ...enemy };
 
     // Resolve Card Effect
     if (card.type === "attack") {
@@ -253,8 +253,8 @@ export default function SysBreach() {
   const endTurn = () => {
     if (gameState !== "playing" || !enemy) return;
 
-    let newPlayer = { ...player };
-    let newEnemy = { ...enemy };
+    const newPlayer = { ...player };
+    const newEnemy = { ...enemy };
 
     // 1. Resolve Enemy Action
     if (newEnemy.intent === "attack") {

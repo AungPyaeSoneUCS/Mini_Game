@@ -147,6 +147,7 @@ Best scores for Endless Runner, Deadline Desk, and others are stored locally on 
 | `npm run dev` | Start the development server |
 | `npm run build` | Create a production build |
 | `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint with the Next.js core web vitals and TypeScript rules |
 | `npm run typecheck` | Run TypeScript checks (`tsc --noEmit`) |
 | `npm run icons` | Regenerate PWA icons in `public/` |
 
@@ -159,7 +160,7 @@ Ideas, bug reports, and pull requests are welcome!
 3. Commit your changes
 4. Open a pull request
 
-Please run `npm run typecheck` and `npm run build` before submitting.
+Please run `npm run lint`, `npm run typecheck` and `npm run build` before submitting. CI runs the same three checks on every pull request and on pushes to `main`.
 
 ## 📄 License
 
